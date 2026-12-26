@@ -11,7 +11,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!can('payments.record')) admin_redirect($self, '', 'Your role cannot record payments.');
     $inv = one('SELECT * FROM invoices WHERE id = ? AND student_id = ?', [(int)($_POST['invoice_id'] ?? 0), $id]);
     if (!$inv) admin_redirect($self, '', 'Invoice not found.');
-    $r = record_offline_payment((int)$inv['id'], (string)($_POST['method'] ?? 'cash'), staff_actor());
+    $in = office_payment_input(); if (!$in['checked']) admin_redirect($self, '', 'Tick the box to confirm you checked the payment.');
+    $r = record_offline_payment((int)$inv['id'], $in, staff_actor());
     admin_redirect($self, $r['ok'] ? 'Payment recorded and receipt issued.' : '', $r['ok'] ? '' : ($r['error'] ?? 'Could not record.'));
 }
 admin_open('Student', 'students', 'students.view');
@@ -31,11 +32,10 @@ $tok = csrf_token(); admin_flash();
 </div>
 <h2>Fee ledger</h2>
 <div class="wrap"><table><thead><tr><th>Invoice</th><th>Fee</th><th>Due date</th><th>Amount</th><th>Status</th><th>Receipt</th><?php if (can('payments.record')): ?><th>Record payment at office</th><?php endif; ?></tr></thead><tbody>
-<?php foreach ($inv as $i): $st = invoice_state($i); ?><tr><td><?= e($i['invoice_no']) ?></td><td><?= e($i['head']) ?></td><td><?= e(fmt_date($i['due_date'])) ?></td><td><?= inr((int)$i['amount_paise']) ?></td>
+<?php foreach ($inv as $i): $st = invoice_state($i); ?><tr><td><a href="../portal/invoice.php?id=<?= (int)$i['id'] ?>" target="_blank" rel="noopener"><?= e($i['invoice_no']) ?></a></td><td><?= e($i['head']) ?></td><td><?= e(fmt_date($i['due_date'])) ?></td><td><?= inr((int)$i['amount_paise']) ?></td>
   <td><?= status_badge($st) ?><?= $i['paid_at'] ? '<br><small class="mute">' . e(ist($i['paid_at'], 'd M Y')) . ' · ' . e((string)($i['method'] ?: $i['gateway'])) . '</small>' : '' ?></td>
   <td><?= $i['pay_id'] ? '<a href="../portal/receipt.php?id=' . (int)$i['pay_id'] . '" target="_blank" rel="noopener">' . e($i['receipt_no']) . '</a>' : '' ?></td>
-  <?php if (can('payments.record')): ?><td><?php if ($i['status'] === 'unpaid'): ?><form method="post" class="row"><input type="hidden" name="csrf" value="<?= e($tok) ?>"><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="invoice_id" value="<?= (int)$i['id'] ?>">
-    <select name="method"><option value="cash">Cash</option><option value="cheque">Cheque</option><option value="bank transfer">Bank transfer</option></select><button class="alt" onclick="return confirm('Record <?= e(inr((int)$i['amount_paise'])) ?> received for <?= e($i['head']) ?>?')">Record</button></form><?php endif; ?></td><?php endif; ?></tr><?php endforeach; ?>
+  <?php if (can('payments.record')): ?><td><?php if ($i['status'] === 'unpaid') office_payment_form($i, $tok, ['id' => $id], 'Record payment'); ?></td><?php endif; ?></tr><?php endforeach; ?>
 </tbody></table></div>
 <h2>History</h2><div class="card"><?php foreach ($log as $l): ?><div class="mute"><?= e(ist($l['at'])) ?> · <?= e($l['actor']) ?> · <?= e($l['action']) ?> <?= e($l['detail']) ?></div><?php endforeach; ?></div>
 <?php admin_close();

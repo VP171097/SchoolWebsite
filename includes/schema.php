@@ -169,4 +169,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
   entity TEXT NOT NULL, entity_id TEXT, detail TEXT
 );
 SQL);
+    // Older databases: add the columns that describe who paid and who recorded an office payment.
+    $have = array_column($pdo->query('PRAGMA table_info(payments)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    foreach (['payer_name', 'recorded_by', 'note'] as $col) if (!in_array($col, $have, true)) $pdo->exec("ALTER TABLE payments ADD COLUMN $col TEXT");
 }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 const STAFF_ROLES = [
     'admin'      => ['Office administrator', 'Runs the admissions desk and payments, and manages staff accounts.'],
-    'admissions' => ['Admissions officer', 'Handles enquiries and applications: reviews, verifies documents, offers seats.'],
-    'accountant' => ['Accountant', 'Sees students, fees and payments, records cash and cheque payments, views reports.'],
+    'admissions' => ['Admissions officer', 'Handles enquiries and applications: reviews, verifies documents, offers seats, records admission-fee payments after checking them.'],
+    'accountant' => ['Accountant', 'Sees students, fees and payments, records payments after checking name and transaction number, views reports.'],
     'principal'  => ['Principal', 'Views everything (enquiries, applications, students, payments, reports). Cannot change records.'],
     'teacher'    => ['Teacher', 'Marks attendance only for the class assigned to them for the dates assigned, and can cover another class when its teacher is absent.'],
     'management' => ['Management', 'Sees the aggregated reports only. No names or personal details.'],
@@ -19,7 +19,7 @@ const STAFF_PERMS = [
     'applications.decide' => ['admin', 'admissions'],
     'students.view'       => ['admin', 'admissions', 'principal', 'accountant'],
     'payments.view'       => ['admin', 'principal', 'accountant'],
-    'payments.record'     => ['admin', 'accountant'],
+    'payments.record'     => ['admin', 'accountant', 'admissions'],
     'users.manage'        => ['admin'],
     'attendance.mark'     => ['teacher'],
     'attendance.view'     => ['admin', 'principal'],
@@ -80,3 +80,10 @@ function staff_login(string $email, string $password): ?string {
 }
 
 function staff_logout(): void { start_session(); $_SESSION = []; session_destroy(); }
+
+/** "staff:3" becomes the person's name and role. */
+function staff_label(string $actor): string {
+    if (!preg_match('/^staff:(\d+)$/', $actor, $m)) return $actor;
+    $u = one('SELECT name, role FROM staff_users WHERE id = ?', [(int)$m[1]]);
+    return $u ? $u['name'] . ' (' . (STAFF_ROLES[$u['role']][0] ?? $u['role']) . ')' : 'School office';
+}

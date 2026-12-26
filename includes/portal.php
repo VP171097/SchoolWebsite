@@ -227,6 +227,14 @@ function enroll_student(int $appId, string $actor = 'system'): int {
 
 /* ---------- payments ---------- */
 
+/** A receipt always carries its invoice's serial, so INV-2026-000012 is paid by RCP-2026-000012 everywhere. */
+function receipt_no_for(string $invoiceNo): string { return preg_replace('/^INV-/', 'RCP-', $invoiceNo); }
+
+const OFFICE_PAY_METHODS = [
+    'upi' => 'UPI', 'razorpay' => 'Razorpay (online)', 'bank transfer' => 'Bank transfer (NEFT, IMPS, RTGS)',
+    'card' => 'Card or POS machine', 'cheque' => 'Cheque', 'cash' => 'Cash', 'other' => 'Other',
+];
+
 /** Creates a payment attempt for one invoice and its gateway order. */
 function begin_payment(int $invoiceId, int $guardianId): array {
     $inv = one('SELECT * FROM invoices WHERE id = ? AND guardian_id = ?', [$invoiceId, $guardianId]);
@@ -267,7 +275,7 @@ function complete_payment(string $orderId, string $gatewayPaymentId, ?int $repor
         db()->prepare("UPDATE payments SET status = 'paid', gateway_payment_id = ?, method = ?, paid_at = ?, raw = ? WHERE id = ?")
             ->execute([$gatewayPaymentId, $method ?: null, $now, json_encode($raw ?: json_decode((string)$p['raw'], true)), $p['id']]);
         db()->prepare("UPDATE invoices SET status = 'paid', paid_at = ? WHERE id = ?")->execute([$now, $inv['id']]);
-        $rno = sprintf('RCP-%d-%06d', year_start($inv['academic_year']), next_number('rcp-' . year_start($inv['academic_year'])));
+        $rno = receipt_no_for($inv['invoice_no']);
         db()->prepare('INSERT INTO receipts(receipt_no, payment_id, issued_at) VALUES (?,?,?)')->execute([$rno, $p['id'], $now]);
         audit('gateway:' . $p['gateway'], 'payment_paid', 'payment', $p['id'], "{$inv['invoice_no']} $rno " . inr((int)$p['amount_paise']));
         if ($inv['kind'] === 'admission' && $inv['application_id']) enroll_student((int)$inv['application_id'], 'system');
@@ -275,14 +283,37 @@ function complete_payment(string $orderId, string $gatewayPaymentId, ?int $repor
     });
 }
 
-/** Cash, cheque or bank transfer taken at the office. */
-function record_offline_payment(int $invoiceId, string $method, string $actor): array {
+/**
+ * Records a payment that did not go through the website: UPI/Razorpay/bank money the office has checked, or cash and cheque.
+ * $d: method, ref (transaction id, UTR or cheque number), payer (name on the payment), amount_paise, note.
+ * The staff member must have checked the payer name and transaction number against Razorpay or the bank statement.
+ */
+function record_offline_payment(int $invoiceId, array $d, string $actor): array {
     $inv = one('SELECT * FROM invoices WHERE id = ?', [$invoiceId]);
     if (!$inv || $inv['status'] !== 'unpaid') return ['ok' => false, 'error' => 'This invoice is not open for payment.'];
+    $method = (string)($d['method'] ?? '');
+    if (!isset(OFFICE_PAY_METHODS[$method])) return ['ok' => false, 'error' => 'Choose how the money was received.'];
+    $ref = trim((string)($d['ref'] ?? '')); $payer = trim((string)($d['payer'] ?? ''));
+    if (mb_strlen($payer) < 2) return ['ok' => false, 'error' => 'Enter the name that appears on the payment.'];
+    if ($method !== 'cash' && !preg_match('/^[A-Za-z0-9\-_\/]{6,40}$/', $ref)) return ['ok' => false, 'error' => 'Enter the transaction number exactly as shown in Razorpay or the bank (6 to 40 letters and digits).'];
+    if ($method === 'cash') $ref = $ref !== '' ? $ref : 'CASH-' . $inv['invoice_no'];
+    if ((int)($d['amount_paise'] ?? -1) !== (int)$inv['amount_paise']) return ['ok' => false, 'error' => 'The amount received must equal the invoice amount of ' . inr((int)$inv['amount_paise']) . '. Part payments are not supported.'];
+    $used = one('SELECT i.invoice_no FROM payments p JOIN invoices i ON i.id = p.invoice_id WHERE p.gateway_payment_id = ? COLLATE NOCASE', [$ref]);
+    if ($used) return ['ok' => false, 'error' => "Transaction number $ref is already recorded against invoice {$used['invoice_no']}."];
     $order = 'offline_' . bin2hex(random_bytes(6));
-    db()->prepare('INSERT INTO payments(invoice_id, gateway, order_id, amount_paise, created_at) VALUES (?,?,?,?,?)')
-        ->execute([$invoiceId, 'offline', $order, $inv['amount_paise'], now_utc()]);
-    return complete_payment($order, 'off_' . bin2hex(random_bytes(6)), null, ['recorded_by' => $actor], $method);
+    db()->prepare('INSERT INTO payments(invoice_id, gateway, order_id, amount_paise, payer_name, recorded_by, note, created_at) VALUES (?,?,?,?,?,?,?,?)')
+        ->execute([$invoiceId, 'office', $order, $inv['amount_paise'], $payer, $actor, mb_substr(trim((string)($d['note'] ?? '')), 0, 200) ?: null, now_utc()]);
+    $r = complete_payment($order, $ref, null, ['recorded_by' => $actor, 'payer' => $payer, 'checked' => true], $method);
+    if (!empty($r['ok'])) audit($actor, 'payment_recorded', 'payment', $r['payment_id'] ?? 0, "{$inv['invoice_no']} {$r['receipt_no']} $method ref $ref payer $payer " . inr((int)$inv['amount_paise']));
+    return $r;
+}
+
+/** Reads the office payment form the same way on every page. */
+function office_payment_input(): array {
+    $amt = (string)($_POST['amount'] ?? '');
+    return ['method' => (string)($_POST['method'] ?? ''), 'ref' => (string)($_POST['ref'] ?? ''), 'payer' => (string)($_POST['payer'] ?? ''),
+            'amount_paise' => preg_match('/^\d+(\.\d{1,2})?$/', $amt) ? (int)round((float)$amt * 100) : -1, 'note' => (string)($_POST['note'] ?? ''),
+            'checked' => !empty($_POST['checked'])];
 }
 
 function fail_payment(string $orderId, string $reason): void {
@@ -309,6 +340,8 @@ function reconcile(): array {
     $q = fn(string $sql) => all($sql);
     foreach ($q("SELECT i.invoice_no FROM invoices i WHERE i.status='paid' AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.invoice_id=i.id AND p.status='paid')") as $r)
         $out[] = ['bad', "Invoice {$r['invoice_no']} is marked paid but has no paid payment."];
+    foreach ($q("SELECT i.invoice_no, r.receipt_no FROM receipts r JOIN payments p ON p.id=r.payment_id JOIN invoices i ON i.id=p.invoice_id WHERE r.receipt_no != 'RCP-' || substr(i.invoice_no, 5)") as $r)
+        $out[] = ['bad', "Receipt {$r['receipt_no']} does not match its invoice {$r['invoice_no']}."];
     foreach ($q("SELECT p.order_id FROM payments p WHERE p.status='paid' AND NOT EXISTS (SELECT 1 FROM receipts r WHERE r.payment_id=p.id)") as $r)
         $out[] = ['bad', "Payment {$r['order_id']} is paid but has no receipt."];
     foreach ($q("SELECT p.order_id, i.invoice_no FROM payments p JOIN invoices i ON i.id=p.invoice_id WHERE p.status='paid' AND i.status!='paid'") as $r)

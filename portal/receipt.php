@@ -19,7 +19,7 @@ body{margin:0;background:#eef3ff;font:16px/1.55 F,system-ui,sans-serif;color:#10
 .sheet{max-width:720px;margin:0 auto;background:#fff;border-radius:18px;padding:36px;box-shadow:0 30px 60px -36px rgba(31,51,196,.5);position:relative;overflow:hidden}
 .band{position:absolute;left:0;top:0;right:0;height:8px;background:linear-gradient(90deg,#2f4bff,#ffc233)}
 h1{font:800 1.6rem B,system-ui;margin:0}.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:24px}
-.no{text-align:right}.no b{display:block;font:700 1.2rem B,system-ui;color:#1f33c4}.mute{color:#4a5680;font-size:.9rem}
+.brand{display:flex;gap:14px;align-items:center}.brand img{border-radius:12px}.no{text-align:right}.no b{display:block;font:700 1.2rem B,system-ui;color:#1f33c4}.mute{color:#4a5680;font-size:.9rem}
 table{width:100%;border-collapse:collapse;margin:20px 0}td,th{padding:10px 0;border-bottom:1px solid #d9e1f5;text-align:left}th{width:38%;color:#4a5680;font-weight:500}
 .total{display:flex;justify-content:space-between;align-items:center;background:#eef3ff;border-radius:12px;padding:16px 18px;margin-top:8px}.total b{font:800 1.6rem B,system-ui}
 .paid{display:inline-block;border:2px solid #19b28a;color:#0b5c45;border-radius:8px;padding:2px 10px;font-weight:700;transform:rotate(-4deg)}
@@ -27,7 +27,7 @@ table{width:100%;border-collapse:collapse;margin:20px 0}td,th{padding:10px 0;bor
 @media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border-radius:0}.actions{display:none}}
 </style></head><body>
 <div class="sheet"><div class="band"></div>
-  <div class="top"><div><h1><?= e(cfg('school.name')) ?></h1><div class="mute"><?= e(cfg('school.address')) ?><br>Phone <?= e(cfg('school.phone')) ?> | <?= e(cfg('school.email')) ?></div></div>
+  <div class="top"><div><div class="brand"><img src="../assets/img/logo.png" alt="" width="72" height="72"><div><h1><?= e(cfg('school.name')) ?></h1><div class="mute"><?= e(cfg('school.address')) ?><br>Phone <?= e(cfg('school.phone')) ?> | <?= e(cfg('school.email')) ?></div></div></div></div>
     <div class="no"><span class="mute">Fee receipt</span><b><?= e($r['receipt_no']) ?></b><span class="mute"><?= e(ist($r['issued_at'])) ?></span></div></div>
   <table>
     <tr><th>Received from</th><td><?= e($r['guardian_name']) ?> <span class="mute">(<?= e($r['mobile']) ?>)</span></td></tr>
@@ -35,8 +35,11 @@ table{width:100%;border-collapse:collapse;margin:20px 0}td,th{padding:10px 0;bor
     <?php if ($r['enrollment_no']): ?><tr><th>Enrollment no.</th><td><strong><?= e($r['enrollment_no']) ?></strong><?php if ($cs && $cs['class_name']): ?> <span class="mute">| <?= e($cs['class_name']) ?>-<?= e($cs['section']) ?>, roll <?= (int)$cs['roll_no'] ?></span><?php endif; ?></td></tr>
     <?php else: ?><tr><th>Application no.</th><td><?= e($r['app_no']) ?></td></tr><?php endif; ?>
     <tr><th>Fee</th><td><?= e($r['head']) ?> <span class="mute">(<?= e($r['academic_year']) ?>)</span></td></tr>
-    <tr><th>Invoice</th><td><?= e($r['invoice_no']) ?></td></tr>
-    <tr><th>Payment</th><td><?= e(ucfirst((string)($r['method'] ?: $r['gateway']))) ?> | <?= e((string)$r['gateway_payment_id']) ?></td></tr>
+    <tr><th>Invoice no.</th><td><strong><?= e($r['invoice_no']) ?></strong> <span class="mute">| <a href="invoice.php?id=<?= (int)$r['invoice_id'] ?>">view invoice</a></span></td></tr>
+    <?php if ($r['payer_name']): ?><tr><th>Name on payment</th><td><?= e($r['payer_name']) ?></td></tr><?php endif; ?>
+    <tr><th>Payment</th><td><?= e(ucfirst((string)($r['method'] ?: $r['gateway']))) ?></td></tr>
+    <tr><th>Transaction no.</th><td><?= e((string)$r['gateway_payment_id']) ?></td></tr>
+    <?php if ($r['recorded_by']): ?><tr><th>Recorded by</th><td><?= e(staff_label((string)$r['recorded_by'])) ?> <span class="mute">at the school office, after checking the payment</span></td></tr><?php endif; ?>
   </table>
   <div class="total"><span>Amount received <span class="paid">PAID</span></span><b><?= inr((int)$r['amount_paise']) ?></b></div>
   <p class="mute" style="margin-top:20px">This is a computer-generated receipt and does not need a signature.<?php if (cfg('portal.demo_mode')): ?> <strong>Demo data. Not a real receipt.</strong><?php endif; ?></p>

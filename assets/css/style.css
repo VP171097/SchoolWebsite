@@ -511,3 +511,6 @@ table.inv th, table.inv td { padding: 14px 16px; } table.inv .act { text-align: 
 .demo-id { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .84rem; color: #1f35c4; margin: 1px 0 2px; word-break: normal; overflow-wrap: anywhere; } .demo-tbl td:last-child { text-align: right; width: 1%; }
 .demo-use { border: 1.5px solid #8a5a00; background: #fff; color: #5c3b00; border-radius: 999px; padding: 4px 14px; font: 600 .82rem inherit; cursor: pointer; } .demo-use:hover { background: #8a5a00; color: #fff; }
 .demo-foot { margin: 10px 0 0; color: #6b5200; font-size: .78rem; }
+
+.payform { margin: 4px 0; } .payform summary { cursor: pointer; font-weight: 600; color: #1f35c4; } .payform form { background: #f4f7ff; border: 1px solid #d9e1f5; border-radius: 12px; padding: 12px; margin-top: 8px; min-width: 260px; }
+.payform label { display: grid; gap: 3px; font-size: .85rem; } .payform label.check { display: flex; gap: 8px; align-items: flex-start; } .payform input, .payform select { font: inherit; padding: 7px 9px; border: 1px solid #b9c5ea; border-radius: 8px; }

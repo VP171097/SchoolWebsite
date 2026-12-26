@@ -19,7 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($act === 'reject') { $note = trim((string)($_POST['note'] ?? '')); if ($note === '') admin_redirect($self, '', 'Add a short note for the parent.'); set_app_status($id, 'rejected', $who, $note); admin_redirect($self, 'Marked as not selected.'); }
         if ($act === 'offline') {
             $inv = one("SELECT id FROM invoices WHERE application_id = ? AND kind = 'admission'", [$id]);
-            $r = record_offline_payment((int)$inv['id'], (string)($_POST['method'] ?? 'cash'), $who);
+            $in = office_payment_input(); if (!$in['checked']) admin_redirect($self, '', 'Tick the box to confirm you checked the payment.');
+            $r = record_offline_payment((int)$inv['id'], $in, $who);
             admin_redirect($self, $r['ok'] ? 'Payment recorded. Enrollment number created.' : '', $r['ok'] ? '' : ($r['error'] ?? 'Could not record.'));
         }
     } catch (Throwable $e) { admin_redirect($self, '', $e->getMessage()); }
@@ -61,10 +62,8 @@ admin_flash();
     <form method="post" class="row" style="margin-top:12px"><input type="hidden" name="csrf" value="<?= e($tok) ?>"><input type="hidden" name="id" value="<?= $id ?>">
       <input name="note" placeholder="Reason shown to the parent" size="46"><button class="danger" name="action" value="reject">Not selected</button></form>
   <?php elseif ($a['status'] === 'offered' && $inv): ?>
-    <p>Seat offered. Admission fee <strong><?= inr((int)$inv['amount_paise']) ?></strong> (<?= e($inv['invoice_no']) ?>) is <?= e($inv['status']) ?>, due <?= e(fmt_date($inv['due_date'])) ?>.</p>
-    <?php if ($inv['status'] === 'unpaid' && can('payments.record')): ?><form method="post" class="row"><input type="hidden" name="csrf" value="<?= e($tok) ?>"><input type="hidden" name="id" value="<?= $id ?>">
-      <select name="method"><option value="cash">Cash</option><option value="cheque">Cheque</option><option value="bank transfer">Bank transfer</option></select>
-      <button class="alt" name="action" value="offline" onclick="return confirm('Record this payment received at the office? An enrollment number will be created.')">Record payment taken at the office</button></form><?php endif; ?>
+    <p>Seat offered. Admission fee <strong><?= inr((int)$inv['amount_paise']) ?></strong> (<a href="../portal/invoice.php?id=<?= (int)$inv['id'] ?>" target="_blank" rel="noopener"><?= e($inv['invoice_no']) ?></a>) is <?= e($inv['status']) ?>, due <?= e(fmt_date($inv['due_date'])) ?>.</p>
+    <?php if ($inv['status'] === 'unpaid' && can('payments.record')) office_payment_form($inv, $tok, ['id' => $id], 'Record a payment received outside the website'); ?>
   <?php elseif ($a['status'] === 'accepted' && $stu): ?>
     <p>Enrolled as <strong><?= e($stu['enrollment_no']) ?></strong>. <a href="student.php?id=<?= (int)$stu['id'] ?>">Open student record</a></p>
   <?php elseif ($a['status'] === 'rejected'): ?><p>Not selected. Note shown to the parent: <em><?= e($a['decision_note']) ?></em></p><?php endif; ?></div>

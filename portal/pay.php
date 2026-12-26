@@ -40,7 +40,7 @@ $page = portal_open('Pay fee', $g);
   <div class="p-card pay-card">
     <dl class="review">
       <div><dt>For</dt><dd><?= e($who) ?><?php if ($inv['enrollment_no']): ?><br><small class="mute">Enrollment no. <?= e($inv['enrollment_no']) ?></small><?php elseif ($inv['app_no']): ?><br><small class="mute">Application <?= e($inv['app_no']) ?></small><?php endif; ?></dd></div>
-      <div><dt>Invoice</dt><dd><?= e($inv['invoice_no']) ?></dd></div>
+      <div><dt>Invoice</dt><dd><a href="invoice.php?id=<?= (int)$inv['id'] ?>" target="_blank" rel="noopener"><?= e($inv['invoice_no']) ?></a></dd></div>
       <div><dt>Due date</dt><dd><?= e(fmt_date($inv['due_date'])) ?></dd></div>
       <div><dt>Amount</dt><dd class="amount"><?= inr((int)$inv['amount_paise']) ?></dd></div>
     </dl>

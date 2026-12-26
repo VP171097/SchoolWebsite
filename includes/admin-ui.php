@@ -55,3 +55,21 @@ function admin_flash(): void {
 function admin_redirect(string $to, string $ok = '', string $err = ''): never {
     header('Location: ' . $to . (str_contains($to, '?') ? '&' : '?') . http_build_query(array_filter(['ok' => $ok, 'err' => $err]))); exit;
 }
+
+/** The form staff use to record a payment after checking it in Razorpay, the bank statement or the cash book. */
+function office_payment_form(array $inv, string $tok, array $hidden, string $label = 'Record payment'): void {
+    $id = 'pf' . (int)$inv['id'];
+    echo '<details class="payform"><summary>' . e($label) . '</summary><form method="post" class="stack">';
+    echo '<input type="hidden" name="csrf" value="' . e($tok) . '"><input type="hidden" name="action" value="offline"><input type="hidden" name="invoice_id" value="' . (int)$inv['id'] . '">';
+    foreach ($hidden as $k => $v) echo '<input type="hidden" name="' . e($k) . '" value="' . e((string)$v) . '">';
+    echo '<p class="mute" style="margin:0">Invoice <b>' . e($inv['invoice_no']) . '</b> | ' . e($inv['head']) . ' | <b>' . e(inr((int)$inv['amount_paise'])) . '</b></p>';
+    echo '<label>Received by<select name="method" required>';
+    foreach (OFFICE_PAY_METHODS as $k => $v) echo '<option value="' . e($k) . '">' . e($v) . '</option>';
+    echo '</select></label>';
+    echo '<label>Transaction number<input name="ref" placeholder="UPI ref, UTR, Razorpay pay_ id or cheque no." autocomplete="off"></label>';
+    echo '<label>Name on the payment<input name="payer" required placeholder="Name of the person who paid"></label>';
+    echo '<label>Amount received (Rs)<input name="amount" required inputmode="decimal" value="' . e(number_format((int)$inv['amount_paise'] / 100, 2, '.', '')) . '"></label>';
+    echo '<label>Note (optional)<input name="note" maxlength="200"></label>';
+    echo '<label class="check"><input type="checkbox" name="checked" value="1" required> I checked the name, amount and transaction number in Razorpay or the bank statement.</label>';
+    echo '<button class="alt" type="submit">Record payment and issue receipt</button></form></details>';
+}

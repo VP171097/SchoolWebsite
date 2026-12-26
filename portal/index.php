@@ -66,7 +66,7 @@ $pos = ['draft' => 0, 'submitted' => 1, 'under_review' => 2, 'offered' => 3, 'ac
         <tbody>
         <?php foreach ($inv as $i): $st = invoice_state($i); ?>
           <tr>
-            <td data-l="Fee"><?= e($i['head']) ?><br><small class="mute"><?= e($i['invoice_no']) ?></small></td>
+            <td data-l="Fee"><?= e($i['head']) ?><br><small class="mute"><a href="invoice.php?id=<?= (int)$i['id'] ?>" target="_blank" rel="noopener">Invoice <?= e($i['invoice_no']) ?></a></small></td>
             <td data-l="Due date"><?= e(fmt_date($i['due_date'])) ?></td>
             <td data-l="Amount"><strong><?= inr((int)$i['amount_paise']) ?></strong></td>
             <td data-l="Status"><?= status_badge($st) ?><?php if ($i['paid_at']): ?><br><small class="mute"><?= e(ist($i['paid_at'], 'd M Y')) ?></small><?php endif; ?></td>
