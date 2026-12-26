@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
-$page = ['title' => 'Terms and conditions | VPS Global School, Noida', 'desc' => 'Terms of use for the VPS Global School website.', 'path' => 'terms.php', 'nav' => '', 'h1' => 'Terms &amp; Conditions', 'sub' => 'Rules for using the online payment facility and this website.'];
+$page = ['title' => 'Terms and conditions | VPS Global School, Noida', 'desc' => 'Terms of use for the VPS Global School website.', 'path' => 'terms.php', 'nav' => '', 'h1' => 'Terms & Conditions', 'sub' => 'Rules for using the online payment facility and this website.'];
 require __DIR__ . '/includes/policy-open.php';
 ?>
 <h2>Terms &amp; Conditions</h2>
