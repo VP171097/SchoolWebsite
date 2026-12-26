@@ -8,15 +8,18 @@ require __DIR__ . '/includes/header.php';
 ?>
 <section class="page-hero">
   <div class="wrap">
-    <h1>Admission, step by step</h1>
-    <p>Start with a short enquiry. The admissions team will call you, answer your questions and guide you through the rest.</p>
+    <h1>Admission process</h1>
+    <p>Every child&rsquo;s learning journey begins with an opportunity. At our school, we don&rsquo;t just look at marks. We value passion, curiosity, and the willingness to learn. Our admission process focuses on identifying potential and providing a strong foundation where students can develop confidence, skills, and character for a brighter future.</p>
+    <p style="margin-top:22px"><a class="btn btn-sun btn-xl" href="portal/signup.php">Apply now</a> <a class="btn btn-ghost btn-xl" href="assets/downloads/VPS-Global-School-Admission-Form.pdf" download>Admission form (PDF)</a></p>
+    <p class="fine" style="margin-top:12px">Admissions are open for <?= e(cfg('portal.academic_year')) ?>. You can also visit the school with the downloaded, filled form.</p>
   </div>
 </section>
 
 <section class="section" style="padding-top:24px">
   <div class="wrap two-col">
     <div>
-      <h2>The six steps</h2>
+      <h2>Our admission process</h2>
+      <p style="max-width:56ch">Our admission process includes application submission, document verification, and a basic interaction to understand each child&rsquo;s potential and ensure the right learning environment.</p>
       <ol class="timeline">
         <?php foreach ($content['steps'] as $i => [$t, $d]): ?>
           <li><span class="n"><?= $i + 1 ?></span><h3><?= e($t) ?></h3><p><?= e($d) ?></p></li>
@@ -35,6 +38,11 @@ require __DIR__ . '/includes/header.php';
     </div>
   </div>
 </section>
+
+<section class="section" style="padding:0 0 40px"><div class="wrap"><div class="cta-row">
+  <a class="btn btn-sun btn-xl" href="portal/signup.php">Apply now</a>
+  <a class="btn btn-ghost btn-xl" href="assets/downloads/VPS-Global-School-Admission-Form.pdf" download>Admission form</a>
+  <a class="btn btn-ghost btn-xl" href="contact.php">Contact</a></div></div></section>
 
 <section class="section visit" id="enquire">
   <div class="wrap visit-grid">

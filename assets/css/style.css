@@ -498,3 +498,6 @@ table.inv th, table.inv td { padding: 14px 16px; } table.inv .act { text-align: 
 .dl-card { display: flex; gap: 16px; align-items: flex-start; margin-top: 18px; background: #fff7e0; border-color: #f0cf73; }
 .dl-card > .ic { flex: none; width: 28px; height: 28px; color: #8a5a00; margin-top: 4px; } .dl-card h2 { font-size: 1.15rem; margin: 0 0 6px; } .dl-card p { margin: 0 0 10px; color: var(--text); }
 .apply-cta { display: grid; justify-items: center; gap: 10px; } .apply-dl { color: #fff; font-weight: 600; font-size: .95rem; text-underline-offset: 3px; }
+
+.cta-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; padding: 32px; background: var(--mist); border-radius: 28px; }
+.page-hero .btn-xl { margin: 0 8px 8px 0; }

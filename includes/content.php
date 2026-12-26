@@ -31,17 +31,22 @@ return [
 
     // Real sequence from the admission process.
     'steps' => [
-        ['Enquiry',          'Tell us about your child and the class you are looking at. Use the form or call the office.'],
-        ['Registration',     'Complete the registration form online or at the front desk.'],
-        ['Assessment',       'A friendly conversation to understand where your child is. It is not an exam.'],
-        ['Admission',        'You receive the admission decision and a place is offered.'],
-        ['Documentation',    'Submit the required documents, such as the birth certificate, to complete the file.'],
-        ['Payment of fees',  'Pay the fees to confirm the seat.'],
+        ['Enquiry',          'Interested parents can make an enquiry about admission by visiting the school or contacting us through phone or email.'],
+        ['Registration',     'The next step is to fill out the registration form, which is available online or at the school office.'],
+        ['Assessment',       'Once the registration form is submitted, children may be called for an assessment or interaction with the school authorities to understand their academic and social skills.'],
+        ['Admission',        'Based on the assessment, an admission offer is made to eligible candidates.'],
+        ['Documentation',    'If the admission offer is accepted, parents submit all the required documents, including the child\'s birth certificate, transfer certificate (if applicable), and other relevant documents.'],
+        ['Payment of fees',  'The final step is to pay the admission and tuition fees as specified by the school.'],
     ],
     'documents' => [
-        'Birth certificate',
-        'Transfer certificate (for children coming from another school)',
-        'Any other document the admissions office asks for at registration',
+        'Birth certificate of the child',
+        'Transfer certificate from the previous school (if applicable)',
+        'Report card of the last class attended',
+        'Passport size photographs: 4 of the child, 1 each of the parents',
+        'Aadhaar card of the child and both parents',
+        'Address proof',
+        'Immunisation or health record',
+        'Category certificate, special-needs reports or guardianship papers, only if applicable',
     ],
 
     'leaders' => [
