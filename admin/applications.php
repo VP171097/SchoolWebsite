@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../includes/admin-ui.php';
-admin_open('Applications', 'applications');
+admin_open('Applications', 'applications', 'applications.view');
 $f = (string)($_GET['s'] ?? ''); $q = trim((string)($_GET['q'] ?? ''));
 $counts = db()->query('SELECT status, COUNT(*) c FROM applications GROUP BY status')->fetchAll(PDO::FETCH_KEY_PAIR);
 $sql = 'SELECT a.*, g.name gname, g.mobile FROM applications a JOIN guardians g ON g.id = a.guardian_id WHERE 1=1';

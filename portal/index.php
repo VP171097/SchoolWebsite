@@ -30,6 +30,7 @@ $pos = ['draft' => 0, 'submitted' => 1, 'under_review' => 2, 'offered' => 3, 'ac
   <div class="wrap p-wrap">
     <h1 class="p-title">Hello, <?= e(explode(' ', $g['name'])[0]) ?></h1>
     <?php if ($flash === 'submitted'): ?><p class="alert ok" role="status">Application submitted. The office will review it and contact you.</p><?php endif; ?>
+    <?php if ($flash === 'welcomeback'): ?><p class="alert info" role="status">This number is already registered, so we signed you in.</p><?php endif; ?>
     <?php if ($flash === 'deleted'): ?><p class="alert info" role="status">Draft deleted.</p><?php endif; ?>
     <?php if ($flash === 'paid'): ?><p class="alert ok" role="status">Payment received. Your receipt is ready below.</p><?php endif; ?>
 

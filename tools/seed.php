@@ -26,6 +26,10 @@ if (one('SELECT COUNT(*) c FROM guardians')['c'] > 0) { echo "Already seeded. Us
 $year = (string)cfg('portal.academic_year');
 @mkdir($root . '/data/docs', 0750, true);
 
+/* ---- staff accounts (password demo123 for all) ---- */
+foreach ([['Office Administrator', 'admin@vps.demo', 'admin'], ['Admissions Officer', 'admissions@vps.demo', 'admissions'], ['Accountant', 'accounts@vps.demo', 'accountant'], ['Principal', 'principal@vps.demo', 'principal'], ['School Management', 'management@vps.demo', 'management']] as [$nm, $em, $rl])
+    if (!one('SELECT 1 FROM staff_users WHERE email = ?', [$em])) staff_create($nm, $em, $rl, 'demo123');
+
 /* ---- fee structure (dummy amounts) ---- */
 $classes = class_options();
 foreach ($classes as $i => $c) {
@@ -56,7 +60,7 @@ function app(int $gid, array $f, string $status = 'draft', int $docs = 0): int {
     if ($docs) { dummy_doc($id, 'birth_certificate'); if ($docs > 1) dummy_doc($id, 'transfer_certificate'); }
     if ($status !== 'draft') {
         db()->prepare("UPDATE applications SET status = 'submitted', submitted_at = ? WHERE id = ?")->execute([now_utc(), $id]);
-        if ($status !== 'submitted') set_app_status($id, 'under_review', 'staff:demo');
+        if ($status !== 'submitted') set_app_status($id, 'under_review', 'staff:1');
     }
     return $id;
 }
@@ -75,7 +79,7 @@ function pay(int $invoiceId, int $daysAgo, string $method = 'upi'): void {
 function enrolled(int $gid, array $f, int $paidTerms, int $docs = 2): int {
     $appId = app($gid, $f, 'review', $docs);
     $GLOBALS['__as_of'] = date('Y-m-d', strtotime('-260 days')); // pretend they joined at the start of the year
-    $inv = offer_admission($appId, 'staff:demo');
+    $inv = offer_admission($appId, 'staff:1');
     pay($inv, 260);
     unset($GLOBALS['__as_of']);
     $sid = (int)one('SELECT id FROM students WHERE application_id = ?', [$appId])['id'];
@@ -89,7 +93,7 @@ $addr = fn(string $s) => "$s, Sector 63, Noida, Uttar Pradesh 201301";
 $rahul = g('Rahul Verma', '9000000001', 'rahul.verma@example.com');
 enrolled($rahul, ['child_name' => 'Aarav Verma', 'dob' => '2017-06-14', 'gender' => 'Male', 'class_applying' => 'Class 3', 'previous_school' => 'Little Steps Preschool', 'father_name' => 'Rahul Verma', 'mother_name' => 'Sunita Verma', 'address' => $addr('B-12 Green Apartments')], 2);
 $diya = app($rahul, ['child_name' => 'Diya Verma', 'dob' => '2023-09-02', 'gender' => 'Female', 'class_applying' => 'Nursery', 'father_name' => 'Rahul Verma', 'mother_name' => 'Sunita Verma', 'address' => $addr('B-12 Green Apartments')], 'review', 1);
-offer_admission($diya, 'staff:demo', date('Y-m-d', strtotime('+5 days')));
+offer_admission($diya, 'staff:1', date('Y-m-d', strtotime('+5 days')));
 
 $priya = g('Priya Singh', '9000000002');
 app($priya, ['child_name' => 'Kabir Singh', 'dob' => '2021-02-11', 'gender' => 'Male', 'class_applying' => 'UKG', 'step' => 2], 'draft');
@@ -117,11 +121,11 @@ foreach ($rows as $k => [$parent, $child, $gender, $class, $paid]) {
 /* ---- a not-selected application and a few enquiries ---- */
 $kg = g('Karan Arora', '9000000020');
 $rej = app($kg, ['child_name' => 'Nikhil Arora', 'dob' => '2011-01-30', 'gender' => 'Male', 'class_applying' => 'Class 9', 'father_name' => 'Karan Arora', 'mother_name' => 'Rekha Arora', 'address' => $addr('E-2 Palm Court')], 'review', 1);
-set_app_status($rej, 'rejected', 'staff:demo', 'No seat available in Class 9 this year. Welcome to apply again next year.');
+set_app_status($rej, 'rejected', 'staff:1', 'No seat available in Class 9 this year. Welcome to apply again next year.');
 foreach ([['Sheetal Jain','9000000031','Class 2','Would like to visit on Saturday.'],['Rakesh Pillai','9000000032','Nursery',''],['Gita Bose','9000000033','Class 5','Asked about bus routes.'],['Tarun Dutta','9000000034','LKG','']] as [$n,$p,$c,$m])
     db()->prepare('INSERT INTO enquiries(parent_name, phone, class_applying, message, source) VALUES (?,?,?,?,?)')->execute([$n,$p,$c,$m ?: null,'seed']);
 
 $n = fn($t) => one("SELECT COUNT(*) c FROM $t")['c'];
 echo "Seeded: {$n('guardians')} parents, {$n('applications')} applications, {$n('students')} students, {$n('invoices')} invoices, {$n('payments')} payments, {$n('receipts')} receipts.\n";
 echo "Parent demo logins (mobile, OTP 123456): 9000000001 (Rahul, has a due fee and an offer), 9000000002 (draft), 9000000003 (submitted), 9000000004 (review + enrolled)\n";
-echo "Admin demo login: /admin/  password demo123\n";
+echo "Staff demo logins at /admin/ (password demo123): admin@vps.demo, admissions@vps.demo, accounts@vps.demo, principal@vps.demo, management@vps.demo\n";

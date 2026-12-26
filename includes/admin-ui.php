@@ -3,14 +3,24 @@ declare(strict_types=1);
 require_once __DIR__ . '/portal.php';
 require_once __DIR__ . '/portal-layout.php'; // status_badge()
 
-function admin_guard(): void {
+function admin_guard(string $perm = ''): void {
     start_session();
     header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store');
-    if (!is_admin()) { header('Location: index.php'); exit; }
+    if (!is_staff()) { header('Location: index.php'); exit; }
+    if ($perm !== '' && !can($perm)) {
+        http_response_code(403);
+        $u = staff_user();
+        exit('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not allowed</title><body style="font:16px system-ui;max-width:520px;margin:12vh auto;padding:0 20px"><h1>This page is not available to your role</h1><p>You are signed in as ' . e($u['name']) . ' (' . e(STAFF_ROLES[$u['role']][0]) . '). Ask the office administrator if you need access.</p><p><a href="' . e(STAFF_HOME[$u['role']] ?? 'index.php') . '">Back to your home page</a></p></body>');
+    }
 }
-function admin_open(string $title, string $active): void {
-    admin_guard();
-    $tabs = ['enquiries' => ['index.php', 'Enquiries'], 'applications' => ['applications.php', 'Applications'], 'students' => ['students.php', 'Students'], 'payments' => ['payments.php', 'Payments']];
+function admin_open(string $title, string $active, string $perm = ''): void {
+    admin_guard($perm);
+    $u = staff_user();
+    $tabs = [
+        'reports' => ['reports.php', 'Reports', 'reports.view'], 'enquiries' => ['enquiries.php', 'Enquiries', 'enquiries.view'],
+        'applications' => ['applications.php', 'Applications', 'applications.view'], 'students' => ['students.php', 'Students', 'students.view'],
+        'payments' => ['payments.php', 'Payments', 'payments.view'], 'staff' => ['users.php', 'Staff', 'users.manage'],
+    ];
     ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title><?= e($title) ?> | Admissions desk</title>
 <style>
@@ -30,9 +40,9 @@ dl.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:0}dl.kv d
 .alert{padding:10px 14px;border-radius:10px;margin-bottom:10px}.alert.ok{background:#d7f5ea;color:#0b5c45}.alert.bad{background:#ffe3e7;color:#8e1229}.alert.info{background:#dfe8ff;color:#1f33c4}
 .mute{color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}form.inline{display:inline}
 </style></head><body>
-<header class="top"><strong><?= e(cfg('school.name')) ?> · Admissions desk</strong>
-  <nav><?php foreach ($tabs as $k => [$href, $l]): ?><a href="<?= $href ?>" class="<?= $active === $k ? 'on' : '' ?>"><?= $l ?></a><?php endforeach; ?></nav>
-  <span><a href="index.php?logout=1">Sign out</a></span></header>
+<header class="top"><strong><?= e(cfg('school.name')) ?> · School desk</strong>
+  <nav><?php foreach ($tabs as $k => [$href, $l, $pm]): if (!can($pm)) continue; ?><a href="<?= $href ?>" class="<?= $active === $k ? 'on' : '' ?>"><?= $l ?></a><?php endforeach; ?></nav>
+  <span><?= e($u['name']) ?> <small style="opacity:.7">(<?= e(STAFF_ROLES[$u['role']][0]) ?>)</small> &nbsp; <a href="index.php?logout=1">Sign out</a></span></header>
 <main><h1><?= e($title) ?></h1>
 <?php }
 function admin_close(): void { echo "</main></body></html>"; }

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../includes/admin-ui.php';
-admin_open('Payments and reconciliation', 'payments');
+admin_open('Payments and reconciliation', 'payments', 'payments.view');
 $sum = fn(string $cond) => (int)one("SELECT COALESCE(SUM(amount_paise),0) t FROM payments WHERE status = 'paid' AND $cond")['t'];
 $today = $sum("date(paid_at, '+5 hours', '+30 minutes') = date('now', 'localtime')");
 $month = $sum("strftime('%Y-%m', paid_at, '+5 hours', '+30 minutes') = strftime('%Y-%m', 'now', 'localtime')");

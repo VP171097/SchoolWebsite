@@ -10,7 +10,7 @@ A fast, mobile-first PHP website for VPS Global School, Noida. No build step and
 | Hero | An illustrated campus whose sun, sky, clock and school bus follow a day slider (`includes/scene.php`, `assets/js/app.js`) |
 | Parent app preview | Tappable phone mockup on the home page. It is a preview with sample data, not a working app |
 | Enquiry form | `api/enquiry.php` saves to SQLite, with CSRF token, honeypot, fill-time check, per-IP rate limit and optional email alert |
-| Admissions desk | `/admin/` lists enquiries, updates status and exports CSV |
+| School desk | `/admin/` has staff logins with roles: enquiries, applications, students, payments, reports and staff accounts |
 | Installable | `manifest.webmanifest`, `sw.js`, `offline.html` (add to home screen, offline fallback) |
 | SEO | Titles and descriptions per page, schema.org `School` data, Open Graph image, `sitemap.xml`, `robots.txt` |
 
@@ -75,3 +75,17 @@ php -S 127.0.0.1:8000 -t .
 - Flow: application, documents, office offers a seat, parent pays the admission fee, enrollment number (`VPS26-0001`), class, section and roll number are created, then term fees, receipts and reconciliation.
 
 Before going live: delete `includes/config.local.php`, set a real admin hash (`admin/make-hash.php`), choose the real fee structure, turn `demo_mode` off, set `gateway.driver` to `razorpay` with keys in `config.local.php`, and replace `send_sms()` with an SMS provider. The Razorpay driver is written but untested against the live API. Move to MySQL when traffic needs it; the schema is portable.
+
+## Staff roles
+
+Staff sign in at `/admin/` with their own email and password. Roles:
+
+| Role | Can do |
+|---|---|
+| Office administrator | Everything, plus create, deactivate and reset staff accounts |
+| Admissions officer | Enquiries and applications: review, verify documents, offer seats |
+| Accountant | Students, fees and payments, record cash and cheque payments, reports |
+| Principal | View everything, change nothing |
+| Management | Aggregated reports only, no names |
+
+Demo accounts (password `demo123`): `admin@`, `admissions@`, `accounts@`, `principal@`, `management@` + `vps.demo`. For a real install create the first administrator with `php tools/create-staff.php "Name" email@school.org admin 'a-strong-password'`, then add others from the Staff page.

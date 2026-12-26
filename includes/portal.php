@@ -114,7 +114,7 @@ function require_guardian(): array {
     return $g;
 }
 
-function is_admin(): bool { start_session(); return !empty($_SESSION['admin']); }
+require_once __DIR__ . '/staff.php';
 
 /* ---------- applications ---------- */
 

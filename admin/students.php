@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../includes/admin-ui.php';
-admin_open('Students', 'students');
+admin_open('Students', 'students', 'students.view');
 $year = (string)cfg('portal.academic_year');
 $q = trim((string)($_GET['q'] ?? '')); $cl = (string)($_GET['class'] ?? '');
 $sql = "SELECT s.*, ce.class_name, ce.section, ce.roll_no, g.name gname, g.mobile,

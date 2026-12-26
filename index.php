@@ -48,6 +48,14 @@ require __DIR__ . '/includes/header.php';
 </section>
 
 <!-- Pillars -->
+<section class="apply-band" aria-labelledby="apply-h">
+  <div class="wrap apply-in">
+    <div><h2 id="apply-h">Admissions are open for <?= e(cfg('portal.academic_year')) ?></h2>
+      <p>Register with your mobile number, fill in the application, upload documents and pay the admission fee online. Save and finish later.</p></div>
+    <a class="btn btn-sun btn-xl" href="portal/signup.php">Apply now</a>
+  </div>
+</section>
+
 <section class="section pillars" id="learning">
   <div class="wrap">
     <div class="split-head">
@@ -104,7 +112,7 @@ require __DIR__ . '/includes/header.php';
     </ol>
     <div class="cta-row center">
       <a class="btn btn-sun" href="admission.php#enquire">Start with an enquiry</a>
-      <a class="btn btn-ghost-light" href="portal/apply.php?new=1">Apply online</a>
+      <a class="btn btn-ghost-light" href="portal/signup.php">Apply online</a>
     </div>
   </div>
 </section>

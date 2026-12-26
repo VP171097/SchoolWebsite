@@ -1,6 +1,6 @@
 <?php
 /** Shared opening and closing for parent-portal pages. */
-function portal_open(string $title, ?array $g, string $nav = 'portal'): array {
+function portal_open(string $title, ?array $g, string $nav = 'login'): array {
     $page = ['title' => $title . ' | ' . cfg('school.name'), 'desc' => 'Parent portal', 'path' => 'portal/', 'nav' => $nav, 'root' => '../', 'noindex' => true];
     require __DIR__ . '/head.php';
     require __DIR__ . '/header.php';

@@ -8,7 +8,7 @@ if (current_guardian()) { header('Location: ./'); exit; }
 $next = (string)($_GET['next'] ?? $_POST['next'] ?? './');
 if (!preg_match('/^(?:[a-z\-]+\.php(?:\?[\w=&%\-]*)?|\.\/)$/', $next)) $next = './';
 $step = !empty($_SESSION['otp_mobile']) ? 'code' : 'mobile';
-$err = ''; $demo = null;
+$err = ''; $demo = null; $unknown = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_ok($_POST['csrf'] ?? null)) { $err = 'This page expired. Please try again.'; }
@@ -17,15 +17,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $m = preg_replace('/^(91|0)(?=\d{10}$)/', '', $m);
         if (!preg_match('/^[6-9]\d{9}$/', $m)) { $err = 'Enter a 10-digit mobile number.'; }
         else {
-            $r = otp_send($m);
-            if ($r['ok']) { $_SESSION['otp_mobile'] = $m; $_SESSION['otp_name'] = mb_substr(trim((string)($_POST['name'] ?? '')), 0, 80); $demo = $r['demo_code'] ?? null; $step = 'code'; }
-            else $err = $r['error'];
+            if (!one('SELECT 1 FROM guardians WHERE mobile = ?', [$m])) { $err = 'We could not find an account for this number. Register first to start an application.'; $unknown = true; }
+            else {
+                $r = otp_send($m);
+                if ($r['ok']) { $_SESSION['otp_mobile'] = $m; $demo = $r['demo_code'] ?? null; $step = 'code'; }
+                else $err = $r['error'];
+            }
         }
     } elseif (($_POST['action'] ?? '') === 'verify' && !empty($_SESSION['otp_mobile'])) {
         $code = preg_replace('/\D+/', '', (string)($_POST['code'] ?? ''));
         if (otp_verify($_SESSION['otp_mobile'], $code)) {
-            $mobile = $_SESSION['otp_mobile']; $name = $_SESSION['otp_name'] ?? '';
-            unset($_SESSION['otp_mobile'], $_SESSION['otp_name']);
+            $mobile = $_SESSION['otp_mobile']; $name = '';
+            unset($_SESSION['otp_mobile']);
             guardian_login($mobile, $name);
             header('Location: ' . $next); exit;
         }
@@ -44,9 +47,7 @@ $page = portal_open('Parent login', null);
           <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="send"><input type="hidden" name="next" value="<?= e($next) ?>">
           <div class="field"><label for="m">Mobile number</label>
             <input id="m" name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number" required autofocus></div>
-          <div class="field"><label for="n">Your name <span class="opt">first time only</span></label>
-            <input id="n" name="name" autocomplete="name" maxlength="80"></div>
-          <?php if ($err): ?><p class="alert bad" role="alert"><?= e($err) ?></p><?php endif; ?>
+          <?php if ($err): ?><p class="alert bad" role="alert"><?= e($err) ?><?php if ($unknown): ?> <a href="signup.php">Register now</a><?php endif; ?></p><?php endif; ?>
           <button class="btn btn-primary" type="submit">Send code</button>
         </form>
       <?php else: ?>
@@ -66,9 +67,9 @@ $page = portal_open('Parent login', null);
       <?php if (cfg('portal.demo_mode')): ?>
         <div class="demo-box"><strong>Demo accounts</strong> (code 123456)
           <ul><li>9000000001 Rahul Verma: enrolled child with a fee due, plus a seat offer</li><li>9000000002 Priya Singh: unfinished application</li><li>9000000003 Amit Sharma: submitted application</li><li>9000000004 Neha Gupta: one under review, one enrolled</li></ul>
-          <p style="margin:8px 0 0">School office: <a href="../admin/">/admin/</a>, password <strong>demo123</strong></p></div>
+          <p style="margin:8px 0 0">School staff accounts are listed on the <a href="../admin/">school login</a> page.</p></div>
       <?php endif; ?>
-      <p class="fine">New to the school? Enter your mobile number and start an application after signing in. School staff? <a href="../admin/">Open the admissions desk</a>. Need help? Call <a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a>.</p>
+      <p class="fine">New to the school? <a href="signup.php">Register and apply</a>. School staff? <a href="../admin/">School login</a>. Need help? Call <a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a>.</p>
     </div>
   </div>
 </section>

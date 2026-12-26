@@ -1,0 +1,78 @@
+<?php
+declare(strict_types=1);
+/** School staff accounts, roles and permissions. Loaded by portal.php. */
+
+const STAFF_ROLES = [
+    'admin'      => ['Office administrator', 'Runs the admissions desk and payments, and manages staff accounts.'],
+    'admissions' => ['Admissions officer', 'Handles enquiries and applications: reviews, verifies documents, offers seats.'],
+    'accountant' => ['Accountant', 'Sees students, fees and payments, records cash and cheque payments, views reports.'],
+    'principal'  => ['Principal', 'Views everything (enquiries, applications, students, payments, reports). Cannot change records.'],
+    'management' => ['Management', 'Sees the aggregated reports only. No names or personal details.'],
+];
+
+const STAFF_PERMS = [
+    'reports.view'        => ['admin', 'principal', 'management', 'accountant'],
+    'enquiries.view'      => ['admin', 'admissions', 'principal'],
+    'enquiries.edit'      => ['admin', 'admissions'],
+    'applications.view'   => ['admin', 'admissions', 'principal'],
+    'applications.decide' => ['admin', 'admissions'],
+    'students.view'       => ['admin', 'admissions', 'principal', 'accountant'],
+    'payments.view'       => ['admin', 'principal', 'accountant'],
+    'payments.record'     => ['admin', 'accountant'],
+    'users.manage'        => ['admin'],
+];
+
+const STAFF_HOME = ['admin' => 'reports.php', 'principal' => 'reports.php', 'management' => 'reports.php', 'accountant' => 'payments.php', 'admissions' => 'applications.php'];
+
+function staff_user(): ?array {
+    static $cache = [];
+    start_session();
+    $id = (int)($_SESSION['staff_id'] ?? 0);
+    if (!$id) return null;
+    if (!array_key_exists($id, $cache)) $cache[$id] = one('SELECT id, name, email, role FROM staff_users WHERE id = ? AND active = 1', [$id]);
+    if (!$cache[$id]) { unset($_SESSION['staff_id']); return null; }
+    return $cache[$id];
+}
+
+function is_staff(): bool { return staff_user() !== null; }
+
+function can(string $perm): bool {
+    $u = staff_user();
+    return $u !== null && in_array($u['role'], STAFF_PERMS[$perm] ?? [], true);
+}
+
+function staff_actor(): string { $u = staff_user(); return $u ? 'staff:' . $u['id'] : 'staff:unknown'; }
+
+function staff_create(string $name, string $email, string $role, string $password): int {
+    if (!isset(STAFF_ROLES[$role])) throw new InvalidArgumentException('Unknown role.');
+    db()->prepare('INSERT INTO staff_users(name, email, role, password_hash, created_at) VALUES (?,?,?,?,?)')
+        ->execute([$name, strtolower($email), $role, password_hash($password, PASSWORD_DEFAULT), now_utc()]);
+    return (int)db()->lastInsertId();
+}
+
+/** Returns null on success, or an error message. Slows down guessing and locks after repeated failures from one address. */
+function staff_login(string $email, string $password): ?string {
+    start_session();
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $since = gmdate('Y-m-d H:i:s', time() - 900);
+    $fails = one("SELECT COUNT(*) c FROM audit_log WHERE action = 'staff_login_failed' AND detail = ? AND at > ?", [$ip, $since]);
+    if ((int)$fails['c'] >= 8) return 'Too many failed attempts. Please wait 15 minutes and try again.';
+    usleep(300000);
+    $email = strtolower(trim($email));
+
+    // First run on an existing install: the old single admin password creates the first administrator.
+    $legacy = (string)cfg('admin_password_hash', '');
+    if ($legacy !== '' && (int)one('SELECT COUNT(*) c FROM staff_users')['c'] === 0 && password_verify($password, $legacy)) {
+        staff_create('Office administrator', $email ?: 'admin@school.local', 'admin', $password);
+    }
+    $u = one('SELECT * FROM staff_users WHERE email = ? AND active = 1', [$email]);
+    $ok = password_verify($password, $u['password_hash'] ?? '$2y$10$usesomesillystringforsaltuseThisHashOnlyToSpendTime0123456');
+    if (!$u || !$ok) { audit('system', 'staff_login_failed', 'staff', 0, $ip); return 'Email or password is not correct.'; }
+    session_regenerate_id(true);
+    $_SESSION['staff_id'] = (int)$u['id'];
+    db()->prepare('UPDATE staff_users SET last_login_at = ? WHERE id = ?')->execute([now_utc(), $u['id']]);
+    audit('staff:' . $u['id'], 'staff_login', 'staff', $u['id']);
+    return null;
+}
+
+function staff_logout(): void { start_session(); $_SESSION = []; session_destroy(); }

@@ -33,7 +33,7 @@ require __DIR__ . '/includes/header.php';
       <?php if (is_file(__DIR__ . '/doc/vpsGlobaladmissionform.pdf')): ?>
         <p><a class="btn btn-ghost" href="doc/vpsGlobaladmissionform.pdf">Download the admission form (PDF)</a></p>
       <?php endif; ?>
-      <p class="fine">Ready to apply? <a href="portal/apply.php?new=1">Start the online application</a>. You sign in with your mobile number, can save and finish later, and pay the admission fee online once a seat is offered.</p>
+      <p class="fine">Ready to apply? <a href="portal/signup.php">Register and start the online application</a>. You only need your mobile number, can save and finish later, and pay the admission fee online once a seat is offered.</p>
     </div>
   </div>
 </section>

@@ -8,7 +8,7 @@ $r = one("SELECT p.*, i.invoice_no, i.head, i.academic_year, i.guardian_id, i.ki
           JOIN guardians gu ON gu.id = i.guardian_id
           LEFT JOIN students s ON s.id = i.student_id LEFT JOIN applications a ON a.id = i.application_id
           WHERE p.id = ? AND p.status = 'paid'", [(int)($_GET['id'] ?? 0)]);
-if (!$r || !((is_admin()) || ($g && (int)$g['id'] === (int)$r['guardian_id']))) { http_response_code(404); exit('Receipt not found.'); }
+if (!$r || !(can('payments.view') || ($g && (int)$g['id'] === (int)$r['guardian_id']))) { http_response_code(404); exit('Receipt not found.'); }
 $cs = $r['student_name'] ? student_card((int)one('SELECT student_id FROM invoices WHERE id = ?', [$r['invoice_id']])['student_id'], $r['academic_year']) : null;
 ?><!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Receipt <?= e($r['receipt_no']) ?></title>
