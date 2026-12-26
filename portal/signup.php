@@ -57,7 +57,7 @@ $page = portal_open('Register', null);
       </form>
       <form method="post" class="inline-form"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="change"><button class="link-btn" type="submit">Use a different number</button></form>
     <?php endif; ?>
-    <p class="fine">Already registered? <a href="login.php">Parent login</a>. Need help? Call <a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a>.</p>
+    <p class="fine">Already registered? <a href="login.php" target="_blank" rel="noopener">Parent login</a>. Need help? Call <a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a>.</p>
   </div>
   <div class="p-card dl-card">
     <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>

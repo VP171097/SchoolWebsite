@@ -37,7 +37,7 @@
       <p><strong>Address</strong><br><?= e(cfg('school.address')) ?></p>
     </address>
   </div>
-  <div class="wrap foot-base"><p>&copy; 2025 to <?= date('Y') ?> <?= e(cfg('school.name')) ?>. All rights reserved. <a class="staff-link" href="<?= $root ?>admin/">Staff login</a></p></div>
+  <div class="wrap foot-base"><p>&copy; 2025 to <?= date('Y') ?> <?= e(cfg('school.name')) ?>. All rights reserved. <a class="staff-link" href="<?= $root ?>admin/" target="_blank" rel="noopener">Staff login</a></p></div>
 </footer>
 
 <a class="wa-float" href="https://wa.me/<?= e(cfg('school.whatsapp')) ?>?text=<?= rawurlencode('Hello, I would like to know about admission at ' . cfg('school.name') . '.') ?>" target="_blank" rel="noopener" aria-label="Chat with the school on WhatsApp">

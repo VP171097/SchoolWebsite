@@ -15,7 +15,7 @@
         <?php if ($sub): ?><div class="dd">
           <a href="<?= $root . $href ?>"<?= $nav === $k ? ' aria-current="page"' : '' ?> aria-haspopup="true"><?= $label ?> <svg class="ic dd-caret" aria-hidden="true"><use href="#i-down"/></svg></a>
           <div class="dd-menu"><?php foreach ($sub as [$sh, $sl]): ?><a href="<?= $root . $sh ?>"><?= $sl ?></a><?php endforeach; ?></div></div>
-        <?php else: ?><a href="<?= $root . ($href === './' ? '' : $href) ?: './' ?>"<?= $nav === $k ? ' aria-current="page"' : '' ?>><?= $label ?></a><?php endif; ?>
+        <?php else: ?><a href="<?= $root . ($href === './' ? '' : $href) ?: './' ?>"<?= $nav === $k ? ' aria-current="page"' : '' ?><?= $k === 'login' ? ' target="_blank" rel="noopener"' : '' ?>><?= $label ?></a><?php endif; ?>
       <?php endforeach; ?>
       <a class="btn btn-sun nav-cta" href="<?= $root ?>portal/signup.php">Apply now</a>
     </nav>
