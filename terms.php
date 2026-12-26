@@ -1,18 +1,20 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
-$page = ['title' => 'Terms and conditions | VPS Global School, Noida', 'desc' => 'Terms of use for the VPS Global School website.', 'path' => 'terms.php', 'nav' => '', 'h1' => 'Terms and conditions', 'sub' => 'Rules for using this website.'];
+$page = ['title' => 'Terms and conditions | VPS Global School, Noida', 'desc' => 'Terms of use for the VPS Global School website.', 'path' => 'terms.php', 'nav' => '', 'h1' => 'Terms &amp; Conditions', 'sub' => 'Rules for using the online payment facility and this website.'];
 require __DIR__ . '/includes/policy-open.php';
 ?>
-<p class="fine">Draft for the school's review. Replace with the school's approved wording before launch.</p>
-<h2>Using this website</h2>
-<p>The information here is for parents, students and visitors to learn about <?= e(cfg('school.name')) ?>. Please use it lawfully and do not try to disrupt or misuse it.</p>
-<h2>Accuracy</h2>
-<p>We work to keep the site current, but fees, dates and policies can change. Confirm anything important with the school office before acting on it.</p>
-<h2>Admission</h2>
-<p>Sending an enquiry does not guarantee a seat. Admission follows the process described on the <a href="admission.php">admission page</a>.</p>
-<h2>Content</h2>
-<p>Text, logos and images belong to the school or its licensors. Please ask before reusing them.</p>
-<h2>Contact</h2>
-<p>Questions about these terms: <a href="mailto:<?= e(cfg('school.email')) ?>"><?= e(cfg('school.email')) ?></a>.</p>
+<h2>Terms &amp; Conditions</h2>
+<ul>
+  <li>Please read these terms carefully before using the online payment facility. Using the online payment facility on this website indicates that you accept these terms. If you do not accept these terms do not use this facility.</li>
+  <li>All payments are subject to the following conditions:-</li>
+  <li>The description of courses are specific to you (i.e. Programme Name, start and end date etc.) when you log in with your unique password. Normally payment is required in advance (i.e. before you commence your programme).</li>
+  <li>All Fees quoted are in Indian Rupees. The MERCHANT reserves the right to change the fees at any time.</li>
+  <li>Your payment will normally reach the MERCHANT account to which you are making a payment within two working days.</li>
+  <li>We cannot accept liability for a payment not reaching the correct MERCHANT account due to you quoting an incorrect account number or incorrect personal details. Neither can we accept liability if payment is refused or declined by the credit/debit card supplier for any reason.</li>
+  <li>If the card supplier declines payment the MERCHANT is under no obligation to bring this fact to your attention. You should check with your bank/credit/debit card supplier that payment has been deducted from your account.</li>
+  <li>In no event will the MERCHANT be liable for any damages whatsoever arising out of the use, inability to use, or the results of use of this site, any websites linked to this site, or the materials or information contained at any or all such sites, whether based on warranty, contract, tort or any other legal theory and whether or not advised of the possibility of such damages.</li>
+</ul>
+<h2>Changes to Terms</h2>
+<p>VPS Global School reserves the right to update these terms and conditions as necessary. Changes will be communicated to students and parents.</p>
 <?php require __DIR__ . '/includes/policy-close.php'; ?>

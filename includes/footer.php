@@ -21,9 +21,9 @@
         <li><a href="<?= $root ?>./">Home</a></li>
         <li><a href="<?= $root ?>about.php">About us</a></li>
         <li><a href="<?= $root ?>contact.php">Contact us</a></li>
-        <li><a href="<?= $root ?>terms.php">Terms and conditions</a></li>
-        <li><a href="<?= $root ?>privacy.php">Privacy policy</a></li>
-        <li><a href="<?= $root ?>refund.php">Refund policy</a></li>
+        <li><a href="<?= $root ?>terms.php">Terms &amp; Conditions</a></li>
+        <li><a href="<?= $root ?>privacy.php">Privacy Policy</a></li>
+        <li><a href="<?= $root ?>refund.php">Refund Policy</a></li>
         <li><a href="<?= $root ?>admin/"<?= $tab ?>>School staff login</a></li>
       </ul>
     </div>
