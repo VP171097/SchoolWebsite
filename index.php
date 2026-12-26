@@ -112,7 +112,7 @@ require __DIR__ . '/includes/header.php';
     </ol>
     <div class="cta-row center">
       <a class="btn btn-sun" href="admission.php#enquire">Start with an enquiry</a>
-      <a class="btn btn-ghost-light" href="portal/signup.php">Apply online</a>
+      <a class="btn btn-ghost" href="portal/signup.php">Apply online</a>
     </div>
   </div>
 </section>
