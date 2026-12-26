@@ -30,9 +30,7 @@ require __DIR__ . '/includes/header.php';
           <li><svg class="ic"><use href="#i-check"/></svg><span><?= e($d) ?></span></li>
         <?php endforeach; ?>
       </ul>
-      <?php if (is_file(__DIR__ . '/doc/vpsGlobaladmissionform.pdf')): ?>
-        <p><a class="btn btn-ghost" href="doc/vpsGlobaladmissionform.pdf">Download the admission form (PDF)</a></p>
-      <?php endif; ?>
+      <p><a class="btn btn-ghost" href="assets/downloads/VPS-Global-School-Admission-Form.pdf" download>Download the admission form (PDF)</a><br><span class="fine">Two pages: the form, and Annexure-1 listing the documents to bring. You can fill it in and hand it in at the school office.</span></p>
       <p class="fine">Ready to apply? <a href="portal/signup.php">Register and start the online application</a>. You only need your mobile number, can save and finish later, and pay the admission fee online once a seat is offered.</p>
     </div>
   </div>

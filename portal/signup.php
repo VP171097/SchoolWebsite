@@ -59,5 +59,11 @@ $page = portal_open('Register', null);
     <?php endif; ?>
     <p class="fine">Already registered? <a href="login.php">Parent login</a>. Need help? Call <a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a>.</p>
   </div>
+  <div class="p-card dl-card">
+    <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+    <div><h2>Prefer paper? Visit the school with the form</h2>
+    <p>You can also download the admission form, fill it in and bring it to the school office with the documents listed on page 2 (Annexure-1). The office is open Monday to Saturday, 7:30 am to 2:00 pm.</p>
+    <p><a class="btn btn-ghost" href="../assets/downloads/VPS-Global-School-Admission-Form.pdf" download>Download admission form (PDF)</a></p></div>
+  </div>
 </div></section>
 <?php portal_close($page);
