@@ -23,7 +23,7 @@ csrf_token(); // start the session before any output so the cookie can be sent
 <meta property="og:locale" content="en_IN">
 <?php if ($base): ?><meta property="og:image" content="<?= e($base) ?>/assets/img/og.png"><?php endif; ?>
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="<?= $root ?>assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="<?= $root ?>assets/img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="<?= $root ?>assets/img/icon-192.png">
 <link rel="manifest" href="<?= $root ?>manifest.webmanifest">
 <link rel="preload" href="<?= $root ?>assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>

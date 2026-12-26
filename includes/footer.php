@@ -3,7 +3,7 @@
 <footer class="site-footer">
   <div class="wrap foot-grid">
     <div class="foot-brand">
-      <a class="brand brand-light" href="<?= $root ?: './' ?>"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#ffc233"/><circle cx="31" cy="15" r="7" fill="#101b3d"/><path d="M9 34c5-5 10-5 15 0 5-5 10-5 15 0v5c-5-5-10-5-15 0-5-5-10-5-15 0z" fill="#101b3d"/><path d="M9 26c5-4 10-4 15 0 5-4 10-4 15 0v4c-5-4-10-4-15 0-5-4-10-4-15 0z" fill="#101b3d" opacity=".55"/></svg><span class="brand-text"><strong><?= e(cfg('school.name')) ?></strong></span></a>
+      <a class="brand brand-light" href="<?= $root ?: './' ?>"><img class="mark" src="<?= $root ?>assets/img/logo.png" width="46" height="46" alt=""><span class="brand-text"><strong><?= e(cfg('school.name')) ?></strong></span></a>
       <p><?= e(cfg('school.tagline')) ?>.</p>
       <?php if (cfg('school.affiliation')): ?><p class="fine"><?= e(cfg('school.affiliation')) ?></p><?php endif; ?>
       <div class="social">
