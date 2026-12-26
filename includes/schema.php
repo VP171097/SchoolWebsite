@@ -181,6 +181,37 @@ CREATE TABLE IF NOT EXISTS timetable_slots (
   UNIQUE (academic_year, staff_id, day_no, period_no)   -- a teacher cannot be in two classes at once
 );
 
+-- School holidays and closures. Dates are inclusive; a one-day holiday has the same start and end.
+CREATE TABLE IF NOT EXISTS holidays (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  starts_on TEXT NOT NULL, ends_on TEXT NOT NULL, name TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'holiday',        -- holiday, closure (unplanned), event
+  created_by TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_hol_dates ON holidays(starts_on, ends_on);
+
+-- Messages to parents (school-wide, a class, a section or one student) and what happened to each delivery.
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  sender_id INTEGER NOT NULL REFERENCES staff_users(id),
+  audience TEXT NOT NULL,                      -- school, class, section, student
+  class_name TEXT, section TEXT, student_id INTEGER,
+  only_due INTEGER NOT NULL DEFAULT 0,
+  channels TEXT NOT NULL,                      -- e.g. portal,whatsapp,email,sms
+  subject TEXT NOT NULL, body TEXT NOT NULL,
+  parent_count INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS message_deliveries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  message_id INTEGER NOT NULL REFERENCES messages(id),
+  guardian_id INTEGER NOT NULL REFERENCES guardians(id),
+  channel TEXT NOT NULL, address TEXT,
+  status TEXT NOT NULL,                        -- delivered, simulated, skipped, failed
+  detail TEXT, rendered TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_md_msg ON message_deliveries(message_id);
+CREATE INDEX IF NOT EXISTS idx_md_guardian ON message_deliveries(guardian_id, created_at);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   at TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,
@@ -193,5 +224,8 @@ SQL);
     }
     // Older databases: add the columns that describe who paid and who recorded an office payment.
     $have = array_column($pdo->query('PRAGMA table_info(payments)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    $sh = array_column($pdo->query('PRAGMA table_info(staff_users)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('shared', $sh, true)) { $pdo->exec('ALTER TABLE staff_users ADD COLUMN shared INTEGER NOT NULL DEFAULT 0'); $pdo->exec("UPDATE staff_users SET shared = 1 WHERE role <> 'teacher'"); }
+    if (!in_array('removed_at', $sh, true)) $pdo->exec('ALTER TABLE staff_users ADD COLUMN removed_at TEXT');
     foreach (['payer_name', 'recorded_by', 'note'] as $col) if (!in_array($col, $have, true)) $pdo->exec("ALTER TABLE payments ADD COLUMN $col TEXT");
 }

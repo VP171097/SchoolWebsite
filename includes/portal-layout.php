@@ -7,7 +7,7 @@ function portal_open(string $title, ?array $g, string $nav = 'login'): array {
     if ($g): ?>
 <div class="portal-bar"><div class="wrap">
   <span>Signed in as <strong><?= e($g['name']) ?></strong> <span class="mute"><?= e($g['mobile']) ?></span></span>
-  <span class="links"><a href="./">My account</a><a href="logout.php">Sign out</a></span>
+  <span class="links"><a href="./">My account</a><a href="calendar.php">School calendar</a><a href="logout.php">Sign out</a></span>
 </div></div>
     <?php endif;
     return $page;

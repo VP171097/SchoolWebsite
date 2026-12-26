@@ -26,6 +26,11 @@ const STAFF_PERMS = [
     'roster.manage'       => ['admin'],
     'timetable.view'      => ['admin', 'principal', 'teacher'],
     'timetable.manage'    => ['admin'],
+    'timetable.tab'       => ['principal', 'teacher'],
+    'holidays.view'       => ['admin', 'principal', 'management', 'accountant', 'admissions', 'teacher'],
+    'holidays.manage'     => ['admin'],
+    'holidays.tab'        => ['principal', 'management', 'accountant', 'admissions', 'teacher'],
+    'messages.send'       => ['admin', 'accountant', 'admissions', 'teacher'],
 ];
 
 const STAFF_HOME = ['admin' => 'reports.php', 'principal' => 'reports.php', 'management' => 'reports.php', 'accountant' => 'payments.php', 'admissions' => 'applications.php', 'teacher' => 'attendance.php'];
@@ -35,7 +40,7 @@ function staff_user(): ?array {
     start_session();
     $id = (int)($_SESSION['staff_id'] ?? 0);
     if (!$id) return null;
-    if (!array_key_exists($id, $cache)) $cache[$id] = one('SELECT id, name, email, role FROM staff_users WHERE id = ? AND active = 1', [$id]);
+    if (!array_key_exists($id, $cache)) $cache[$id] = one('SELECT id, name, email, role, shared FROM staff_users WHERE id = ? AND active = 1', [$id]);
     if (!$cache[$id]) { unset($_SESSION['staff_id']); return null; }
     return $cache[$id];
 }
@@ -49,10 +54,11 @@ function can(string $perm): bool {
 
 function staff_actor(): string { $u = staff_user(); return $u ? 'staff:' . $u['id'] : 'staff:unknown'; }
 
-function staff_create(string $name, string $email, string $role, string $password): int {
+function staff_create(string $name, string $email, string $role, string $password, ?bool $shared = null): int {
+    $shared ??= $role !== 'teacher';
     if (!isset(STAFF_ROLES[$role])) throw new InvalidArgumentException('Unknown role.');
-    db()->prepare('INSERT INTO staff_users(name, email, role, password_hash, created_at) VALUES (?,?,?,?,?)')
-        ->execute([$name, strtolower($email), $role, password_hash($password, PASSWORD_DEFAULT), now_utc()]);
+    db()->prepare('INSERT INTO staff_users(name, email, role, password_hash, shared, created_at) VALUES (?,?,?,?,?,?)')
+        ->execute([$name, strtolower($email), $role, password_hash($password, PASSWORD_DEFAULT), $shared ? 1 : 0, now_utc()]);
     return (int)db()->lastInsertId();
 }
 

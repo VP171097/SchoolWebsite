@@ -9,7 +9,7 @@ $problem = '';
 if (!$asg) $problem = 'This class is not assigned to you for ' . (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ? fmt_date($date) : 'that date') . '.';
 elseif ($date > $today) $problem = 'You cannot mark attendance for a future date.';
 elseif ($date < date('Y-m-d', strtotime('-2 days'))) $problem = 'Attendance can only be corrected within two days.';
-elseif (!att_is_school_day($date)) $problem = 'The school is closed on Sundays.';
+elseif (!att_is_school_day($date)) $problem = 'The school is closed on that day (' . closed_reason($date) . ').';
 if ($problem) { http_response_code(403); admin_open('Attendance', 'myclasses', 'attendance.mark'); echo '<p class="alert bad">' . e($problem) . '</p><p><a class="btn alt" href="attendance.php">Back to my classes</a></p>'; admin_close(); exit; }
 
 $roster = class_roster($class, $section, $asg['academic_year']);

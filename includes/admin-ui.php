@@ -22,7 +22,7 @@ function admin_open(string $title, string $active, string $perm = ''): void {
         'applications' => ['applications.php', 'Applications', 'applications.view'], 'students' => ['students.php', 'Students', 'students.view'],
         'payments' => ['payments.php', 'Payments', 'payments.view'],
         'myclasses' => ['attendance.php', 'My classes', 'attendance.mark'], 'attview' => ['attendance-overview.php', 'Attendance', 'attendance.view'],
-        'roster' => ['roster.php', 'Teacher roster', 'roster.manage'], 'timetable' => ['timetable.php', 'Timetable', 'timetable.view'], 'staff' => ['users.php', 'Staff', 'users.manage'],
+        'roster' => ['roster.php', 'Teacher roster', 'roster.manage'], 'timetable' => ['timetable.php', 'Timetable', 'timetable.tab'], 'holidays' => ['holidays.php', 'Holidays', 'holidays.tab'], 'messages' => ['messages.php', 'Messages', 'messages.send'], 'staff' => ['users.php', 'Staff', 'users.manage'],
     ];
     ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title><?= e($title) ?> | Admissions desk</title>
@@ -47,7 +47,7 @@ dl.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:0}dl.kv d
 </style></head><body>
 <header class="top"><a class="brand" href="<?= e(STAFF_HOME[$u['role']] ?? 'reports.php') ?>"><img src="../assets/img/logo.png" width="44" height="44" alt=""><span><strong><?= e(cfg('school.name')) ?></strong><small>School desk</small></span></a>
   <nav><?php foreach ($tabs as $k => [$href, $l, $pm]): if (!can($pm)) continue; ?><a href="<?= $href ?>" class="<?= $active === $k ? 'on' : '' ?>"><?= $l ?></a><?php endforeach; ?></nav>
-  <span class="who"><span><?= e($u['name']) ?><small><?= e(STAFF_ROLES[$u['role']][0]) ?></small></span><a href="index.php?logout=1">Sign out</a></span></header>
+  <span class="who"><span><?= e($u['name']) ?><small><?= e(STAFF_ROLES[$u['role']][0]) ?></small></span><?php if (empty($u['shared'])): ?><a href="password.php">Change password</a><?php endif; ?><a href="index.php?logout=1">Sign out</a></span></header>
 <main><h1><?= e($title) ?></h1>
 <?php }
 function admin_close(): void { echo "</main></body></html>"; }

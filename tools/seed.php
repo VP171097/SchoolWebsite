@@ -29,7 +29,7 @@ $year = (string)cfg('portal.academic_year');
 /* ---- staff accounts (password demo123 for all) ---- */
 foreach ([['Office Administrator', 'admin@vps.demo', 'admin'], ['Admissions Officer', 'admissions@vps.demo', 'admissions'], ['Accountant', 'accounts@vps.demo', 'accountant'], ['Principal', 'principal@vps.demo', 'principal'], ['School Management', 'management@vps.demo', 'management'],
          ['Anita Rao', 'anita@vps.demo', 'teacher'], ['Rakesh Menon', 'rakesh@vps.demo', 'teacher'], ['Meena Joshi', 'meena@vps.demo', 'teacher'], ['Suman Pillai', 'suman@vps.demo', 'teacher']] as [$nm, $em, $rl])
-    if (!one('SELECT 1 FROM staff_users WHERE email = ?', [$em])) staff_create($nm, $em, $rl, 'demo123');
+    if (!one('SELECT 1 FROM staff_users WHERE email = ?', [$em])) staff_create($nm, $em, $rl, 'demo123', true); // demo logins are public, so they are shared accounts
 
 /* ---- fee structure (dummy amounts) ---- */
 $classes = class_options();
@@ -118,6 +118,12 @@ foreach ($rows as $k => [$parent, $child, $gender, $class, $paid]) {
     $gid = g($parent, '90000001' . sprintf('%02d', $k));
     enrolled($gid, ['child_name' => $child, 'dob' => dob_for($class), 'gender' => $gender, 'class_applying' => $class, 'father_name' => $parent, 'mother_name' => 'Family member', 'address' => $addr('Block ' . chr(65 + $k))], $paid, 1);
 }
+
+/* ---- holiday calendar (demo dates; the office enters the real ones) ---- */
+$hIns = db()->prepare('INSERT INTO holidays(starts_on, ends_on, name, kind, created_by, created_at) VALUES (?,?,?,?,?,?)');
+foreach ([['2026-08-15', '2026-08-15', 'Independence Day', 'holiday'], ['2026-10-02', '2026-10-02', 'Gandhi Jayanti', 'holiday'], ['2026-11-08', '2026-11-09', 'Diwali', 'holiday'],
+          ['2026-12-25', '2026-12-25', 'Christmas', 'holiday'], ['2026-12-28', '2027-01-01', 'Winter break', 'holiday'], ['2027-01-26', '2027-01-26', 'Republic Day', 'holiday'], ['2027-03-22', '2027-03-22', 'Holi', 'holiday'],
+          [date('Y-m-d', strtotime('+3 days')), date('Y-m-d', strtotime('+3 days')), 'Annual Sports Day (no classes)', 'holiday']] as [$a, $b, $n, $k]) $hIns->execute([$a, $b, $n, $k, 'seed', now_utc()]);
 
 /* ---- timetable: a few periods for the demo teachers (the office fills in the rest) ---- */
 $ttIns = db()->prepare('INSERT OR IGNORE INTO timetable_slots(academic_year, class_name, section, day_no, period_no, subject, staff_id, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,?)');

@@ -37,10 +37,10 @@ $classTeach = all("SELECT * FROM teacher_assignments WHERE staff_id = ? AND kind
 $tok = csrf_token();
 ?>
 <?php $periodsToday = tt_today_for_teacher((string)cfg('portal.academic_year'), $uid, $today); ?>
-<?php if ($periodsToday): ?><div class="card"><h3 style="margin-top:0">Your periods today</h3><div class="row"><?php foreach ($periodsToday as $p): ?><span class="badge b-blue" style="font-size:13px">Period <?= (int)$p['period_no'] ?> (<?= e(tt_time($p['starts'])) ?>) · <?= e($p['class_name'] . '-' . $p['section']) ?> · <?= e($p['subject']) ?></span><?php endforeach; ?></div><p class="mute" style="margin:8px 0 0"><a href="timetable.php">See my full week</a></p></div><?php endif; ?>
+<?php $hToday = holiday_on($today); if ($hToday): ?><p class="alert info"><strong>Holiday today:</strong> <?= e($hToday['name']) ?>. No classes or attendance.</p><?php elseif ($periodsToday): ?><div class="card"><h3 style="margin-top:0">Your periods today</h3><div class="row"><?php foreach ($periodsToday as $p): ?><span class="badge b-blue" style="font-size:13px">Period <?= (int)$p['period_no'] ?> (<?= e(tt_time($p['starts'])) ?>) · <?= e($p['class_name'] . '-' . $p['section']) ?> · <?= e($p['subject']) ?></span><?php endforeach; ?></div><p class="mute" style="margin:8px 0 0"><a href="timetable.php">See my full week</a></p></div><?php endif; ?>
 <p class="mute"><?= e(date('l, j F Y')) ?>. You can only open the classes assigned to you, and only for the dates they are assigned.</p>
 
-<?php if (!att_is_school_day($today)): ?><p class="alert info">The school is closed today (Sunday). Attendance opens on the next school day.</p><?php endif; ?>
+<?php if (!att_is_school_day($today)): ?><p class="alert info">The school is closed today (<?= e(closed_reason($today)) ?>). Attendance opens on the next school day.</p><?php endif; ?>
 
 <h2>Your classes today</h2>
 <?php if (!$mine): ?>

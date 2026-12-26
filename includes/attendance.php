@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/holidays.php';
 /**
  * Attendance runs on teacher rosters:
  *  - a class teacher holds a class for a date range (teacher_assignments);
@@ -10,7 +11,7 @@ declare(strict_types=1);
 const ATT_STATUS = ['present' => 'Present', 'absent' => 'Absent', 'late' => 'Late'];
 
 function att_today(): string { return date('Y-m-d'); }
-function att_is_school_day(string $d): bool { return date('N', strtotime($d)) !== '7'; }
+function att_is_school_day(string $d): bool { return closed_reason($d) === ''; }
 function att_class_order(string $c): int { $i = array_search($c, class_options(), true); return $i === false ? 99 : (int)$i; }
 
 function teacher_absent(int $staffId, string $date): bool {
@@ -79,7 +80,7 @@ function cover_needed(string $date): array {
 /** A teacher takes over an uncovered class for one day. Returns null on success or an error message. */
 function claim_cover(int $staffId, string $class, string $section, string $date): ?string {
     if ($date < att_today() || $date > date('Y-m-d', strtotime('+14 days'))) return 'You can only cover a class for today or the next two weeks.';
-    if (!att_is_school_day($date)) return 'The school is closed on Sundays.';
+    if (!att_is_school_day($date)) return 'The school is closed on that day (' . closed_reason($date) . ').';
     if (teacher_absent($staffId, $date)) return 'You are marked absent on that day.';
     $need = null; foreach (cover_needed($date) as $r) if ($r['class_name'] === $class && $r['section'] === $section) $need = $r;
     if (!$need) return 'This class no longer needs cover. Someone may have claimed it already.';

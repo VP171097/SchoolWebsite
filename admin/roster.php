@@ -54,7 +54,7 @@ $unassigned = array_filter($classesWithKids, fn($c) => empty($held[$c['class_nam
 admin_open('Teacher roster', 'roster', 'roster.manage'); admin_flash();
 ?>
 <style>.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.subnav a{padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none}.subnav a.on{background:var(--cobalt);color:#fff;border-color:var(--cobalt)}</style>
-<div class="subnav"><a class="on" href="roster.php">Class teachers and cover</a><a href="timetable.php">Timetable (periods)</a></div>
+<div class="subnav"><a class="on" href="roster.php">Class teachers and cover</a><a href="timetable.php">Timetable (periods)</a><a href="holidays.php">Holidays</a></div>
 <p class="mute">Who teaches which class, and for which dates. A teacher only sees the classes assigned to them, and only inside the dates shown.</p>
 <?php if ($unassigned): ?><p class="alert info"><strong>No class teacher today:</strong> <?= e(implode(', ', array_map(fn($c) => $c['class_name'] . '-' . $c['section'], $unassigned))) ?>. Nobody can mark attendance for these until a teacher is assigned.</p><?php endif; ?>
 <h2>Class teachers</h2>

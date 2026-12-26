@@ -394,3 +394,5 @@ function stream_document(array $doc): never {
     header('Cache-Control: private, no-store');
     readfile($path); exit;
 }
+require_once __DIR__ . '/holidays.php';
+require_once __DIR__ . '/messaging.php';

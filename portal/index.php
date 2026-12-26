@@ -29,6 +29,10 @@ $pos = ['draft' => 0, 'submitted' => 1, 'under_review' => 2, 'offered' => 3, 'ac
 <section class="section p-section">
   <div class="wrap p-wrap">
     <h1 class="p-title">Hello, <?= e(explode(' ', $g['name'])[0]) ?></h1>
+    <?php $nextHol = upcoming_holidays(3); $inbox = guardian_inbox((int)$g['id'], 5); ?>
+    <?php if ($inbox): ?><div class="card p-card" style="margin-bottom:16px"><h2 style="margin-top:0">Messages from the school</h2>
+      <?php foreach ($inbox as $mm): ?><div style="padding:8px 0;border-top:1px solid #e1e8fb"><strong><?= e($mm['subject']) ?></strong> <small class="mute"><?= e(ist($mm['created_at'], 'd M Y, g:i a')) ?></small><div style="white-space:pre-line"><?= e($mm['rendered']) ?></div></div><?php endforeach; ?></div><?php endif; ?>
+    <?php if ($nextHol): ?><p class="alert info" role="status"><strong>School calendar:</strong> <?= e($nextHol[0]['name']) ?>, <?= e(holiday_range_text($nextHol[0])) ?>. <a href="calendar.php">See the full calendar</a></p><?php endif; ?>
     <?php if ($flash === 'submitted'): ?><p class="alert ok" role="status">Application submitted. The office will review it and contact you.</p><?php endif; ?>
     <?php if ($flash === 'welcomeback'): ?><p class="alert info" role="status">This number is already registered, so we signed you in.</p><?php endif; ?>
     <?php if ($flash === 'deleted'): ?><p class="alert info" role="status">Draft deleted.</p><?php endif; ?>
