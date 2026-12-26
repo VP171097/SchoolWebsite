@@ -26,7 +26,6 @@ $config = [
         // Set once verified, e.g. 'CBSE, affiliation no. ...'. Shown in the footer when not empty.
         'affiliation' => '',
         // Third-party admission portal currently in use. Leave '' to use only the built-in form.
-        'external_apply_url' => 'https://vcisassist.in/vpsnoida/admenq_web_new.php',
     ],
 
     // Where new enquiries are emailed. Empty disables email (they are still saved).

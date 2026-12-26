@@ -33,9 +33,7 @@ require __DIR__ . '/includes/header.php';
       <?php if (is_file(__DIR__ . '/doc/vpsGlobaladmissionform.pdf')): ?>
         <p><a class="btn btn-ghost" href="doc/vpsGlobaladmissionform.pdf">Download the admission form (PDF)</a></p>
       <?php endif; ?>
-      <?php if (cfg('school.external_apply_url')): ?>
-        <p class="fine">Prefer to register right now? <a href="<?= e(cfg('school.external_apply_url')) ?>" target="_blank" rel="noopener">Open the online registration form</a>. It opens on our admissions partner's site.</p>
-      <?php endif; ?>
+      <p class="fine">Ready to apply? <a href="portal/apply.php?new=1">Start the online application</a>. You sign in with your mobile number, can save and finish later, and pay the admission fee online once a seat is offered.</p>
     </div>
   </div>
 </section>

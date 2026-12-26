@@ -104,9 +104,7 @@ require __DIR__ . '/includes/header.php';
     </ol>
     <div class="cta-row center">
       <a class="btn btn-sun" href="admission.php#enquire">Start with an enquiry</a>
-      <?php if (cfg('school.external_apply_url')): ?>
-        <a class="btn btn-ghost-light" href="<?= e(cfg('school.external_apply_url')) ?>" target="_blank" rel="noopener">Open the registration form</a>
-      <?php endif; ?>
+      <a class="btn btn-ghost-light" href="portal/apply.php?new=1">Apply online</a>
     </div>
   </div>
 </section>
