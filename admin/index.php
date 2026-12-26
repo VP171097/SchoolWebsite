@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../includes/portal.php';
+require_once __DIR__ . '/../includes/demo-logins.php';
 start_session();
 header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store');
 
@@ -28,10 +29,7 @@ require __DIR__ . '/../includes/header.php';
       <?php if ($err): ?><p class="alert bad" role="alert"><?= e($err) ?></p><?php endif; ?>
       <button class="btn btn-primary" type="submit">Sign in</button>
     </form>
-    <?php if ($demo): ?>
-      <div class="demo-box"><strong>Demo staff accounts</strong> (password demo123)
-        <ul><li>admin@vps.demo: Office administrator (everything, plus staff accounts)</li><li>admissions@vps.demo: Admissions officer</li><li>accounts@vps.demo: Accountant</li><li>principal@vps.demo: Principal (view only)</li><li>management@vps.demo: Management (reports only)</li><li>Teachers: anita@ (Class 3), rakesh@ (Class 1 and 2), meena@ (Class 6 and 7, absent today), suman@ (Nursery to UKG), all @vps.demo</li></ul></div>
-    <?php endif; ?>
+    <?php demo_logins('staff'); ?>
     <p class="fine">Forgot your password? Ask the office administrator to reset it. <a href="../login.php">Back to login options</a></p>
   </div>
 </div></section>

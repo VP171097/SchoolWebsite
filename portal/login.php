@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../includes/portal.php';
 require __DIR__ . '/../includes/portal-layout.php';
+require_once __DIR__ . '/../includes/demo-logins.php';
 start_session();
 if (current_guardian()) { header('Location: ./'); exit; }
 
@@ -64,11 +65,7 @@ $page = portal_open('Parent login', null);
         </form>
         <form method="post" class="inline-form"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="change"><button class="link-btn" type="submit">Use a different number</button></form>
       <?php endif; ?>
-      <?php if (cfg('portal.demo_mode')): ?>
-        <div class="demo-box"><strong>Demo accounts</strong> (code 123456)
-          <ul><li>9000000001 Rahul Verma: enrolled child with a fee due, plus a seat offer</li><li>9000000002 Priya Singh: unfinished application</li><li>9000000003 Amit Sharma: submitted application</li><li>9000000004 Neha Gupta: one under review, one enrolled</li></ul>
-          <p style="margin:8px 0 0">School staff accounts are listed on the <a href="../admin/" target="_blank" rel="noopener">school login</a> page.</p></div>
-      <?php endif; ?>
+      <?php if ($step !== 'code') demo_logins('parent'); ?>
       <p class="fine">New to the school? <a href="signup.php">Register and apply</a>. School staff? <a href="../admin/" target="_blank" rel="noopener">School login</a>. Need help? Call <a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a>.</p>
     </div>
   </div>
