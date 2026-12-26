@@ -5,6 +5,8 @@ if (empty($pr['enabled'])) return;
 $icons = [
   'book' => '<path d="M8 10c8-3 14-2 24 3v26C22 34 16 33 8 36z" fill="#fff"/><path d="M56 10c-8-3-14-2-24 3v26c10-5 16-6 24-3z" fill="#ffe8a8"/><path d="M32 13v26" stroke="#2f4bff" stroke-width="2"/><path d="M14 18c4-1 8-1 12 1M14 24c4-1 8-1 12 1M38 19c4-2 8-2 12-1M38 25c4-2 8-2 12-1" stroke="#9db0f5" stroke-width="2" fill="none" stroke-linecap="round"/>',
   'bus'  => '<rect x="6" y="14" width="52" height="28" rx="7" fill="#ffc233"/><rect x="11" y="19" width="12" height="10" rx="2" fill="#fff"/><rect x="26" y="19" width="12" height="10" rx="2" fill="#fff"/><rect x="41" y="19" width="12" height="10" rx="2" fill="#fff"/><circle cx="19" cy="44" r="6" fill="#101b3d"/><circle cx="45" cy="44" r="6" fill="#101b3d"/><circle cx="19" cy="44" r="2.4" fill="#fff"/><circle cx="45" cy="44" r="2.4" fill="#fff"/>',
+  'gift' => '<rect x="10" y="26" width="44" height="26" rx="3" fill="#fff"/><rect x="7" y="18" width="50" height="10" rx="3" fill="#ffe8a8"/><rect x="29" y="18" width="6" height="34" fill="#ff5d73"/><path d="M32 18c-6-12-18-8-12-2 3 3 9 2 12 2zM32 18c6-12 18-8 12-2-3 3-9 2-12 2z" fill="#ffc233"/>',
+  'family' => '<circle cx="20" cy="18" r="7" fill="#fff"/><circle cx="44" cy="18" r="7" fill="#ffe8a8"/><circle cx="32" cy="30" r="5" fill="#ffc233"/><path d="M8 50c0-11 6-17 12-17s12 6 12 17zM32 50c0-11 6-17 12-17s12 6 12 17z" fill="#fff"/><path d="M24 50c0-8 4-12 8-12s8 4 8 12z" fill="#ffc233"/>',
   'star' => '<path d="M32 6l7.6 15.4 17 2.5-12.3 12 2.9 16.9L32 44.8 16.8 52.8l2.9-16.9-12.3-12 17-2.5z" fill="#ffc233" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>',
 ];
 ?>
@@ -26,7 +28,7 @@ $icons = [
       <h2 id="promo-h"><?= e($pr['title']) ?></h2>
       <p class="promo-sub"><?= e(cfg('school.name')) ?>, <?= e(cfg('school.city')) ?> &middot; <?= e($pr['sub']) ?></p>
       <ul class="promo-offers">
-        <?php foreach ($pr['offers'] as [$ic, $t, $d]): ?><li><svg viewBox="0 0 64 56" aria-hidden="true"><?= $icons[$ic] ?? $icons['star'] ?></svg><span><strong><?= e($t) ?></strong><small><?= e($d) ?></small></span></li><?php endforeach; ?>
+        <?php foreach ($pr['offers'] as [$ic, $badge, $t, $d]): ?><li><svg viewBox="0 0 64 56" aria-hidden="true"><?= $icons[$ic] ?? $icons['star'] ?></svg><span><em class="promo-badge"><?= e($badge) ?></em><strong><?= e($t) ?></strong><small><?= e($d) ?></small></span></li><?php endforeach; ?>
       </ul>
       <a class="btn btn-sun btn-xl promo-cta" href="<?= e($root ?? '') ?>portal/signup.php">Apply now</a>
       <button class="promo-later" type="button" data-promo-close>Maybe later</button>

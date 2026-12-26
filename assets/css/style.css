@@ -533,3 +533,5 @@ table.inv th, table.inv td { padding: 14px 16px; } table.inv .act { text-align: 
 .promo-cta{display:block;text-align:center;width:100%;box-sizing:border-box}
 .promo-later{display:block;margin:10px auto 0;background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline;font:inherit}
 @media (prefers-reduced-motion:reduce){.promo,.promo-card{transition:none}}
+.promo-badge{display:inline-block;font-style:normal;font-size:.72rem;font-weight:700;background:var(--sun);color:var(--ink);border-radius:99px;padding:1px 9px;margin-bottom:3px}.promo-offers li{align-items:flex-start}.promo-offers svg{margin-top:2px}.promo-card{width:min(480px,100%)}
+.promo-art svg{height:104px}.promo-body{padding:14px 20px 16px}.promo-body h2{font-size:1.4rem}.promo-sub{margin:2px 0 10px}.promo-offers{gap:8px;margin-bottom:12px}.promo-offers li{padding:8px 10px}.promo-offers small{font-size:.82rem}.promo-later{margin-top:6px}

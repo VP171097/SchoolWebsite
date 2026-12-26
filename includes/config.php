@@ -42,10 +42,13 @@ $config = [
         'enabled' => true,
         'title'   => 'Admissions are open',
         'sub'     => 'Session 2027-28',
+        // SAMPLE OFFERS for the demo. The school must confirm or replace each one before going live.
+        // Each offer: [icon (book, bus, star, gift, family), badge, title, detail]
         'offers'  => [
-            ['book',  'Apply online in about 10 minutes', 'Save a draft and finish later. No queue.'],
-            ['bus',   'Visit the school and meet us',     'Walk in Monday to Saturday, 7:30 am to 2:00 pm.'],
-            ['star',  'Download the form, fill it at home', 'Prefer paper? Bring the filled form to the school.'],
+            ['gift',   'Early bird',    'Special concession for early applications', 'Apply online before 31 March 2027 and ask the office about the early-bird concession.'],
+            ['family', 'Siblings',      'Sibling benefit',                           'A concession on the admission fee when a brother or sister is already studying at VPS.'],
+            ['star',   'Free',          'No registration charge for online applications', 'Apply from your phone in about 10 minutes. Save a draft and finish later.'],
+            ['bus',    'Visit',         'Free campus visit and meeting',             'Walk in Monday to Saturday, 7:30 am to 2:00 pm.'],
         ],
     ],
 
