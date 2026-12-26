@@ -1,5 +1,5 @@
 </main>
-<?php $root = $page['root'] ?? ''; ?>
+<?php $root = $page['root'] ?? ''; $loginFlow = in_array($page['path'] ?? '', ['login.php', 'admin/'], true) || str_starts_with((string)($page['path'] ?? ''), 'portal/'); $tab = $loginFlow ? '' : ' target="_blank" rel="noopener"'; ?>
 <section class="join-band">
   <div class="wrap join-in"><div><h2>Join our school community today!</h2><p>Start your academic journey and discover the skills, confidence and values within you.</p></div>
     <a class="btn btn-sun btn-lg" href="<?= $root ?>portal/signup.php">Start your journey</a></div>
@@ -24,7 +24,7 @@
         <li><a href="<?= $root ?>terms.php">Terms and conditions</a></li>
         <li><a href="<?= $root ?>privacy.php">Privacy policy</a></li>
         <li><a href="<?= $root ?>refund.php">Refund policy</a></li>
-        <li><a href="<?= $root ?>admin/" target="_blank" rel="noopener">School staff login</a></li>
+        <li><a href="<?= $root ?>admin/"<?= $tab ?>>School staff login</a></li>
       </ul>
     </div>
     <div>
@@ -36,7 +36,7 @@
       <p><strong>Phone</strong><br><a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a></p>
       <p><strong>Email</strong><br><a href="mailto:<?= e(cfg('school.email')) ?>"><?= e(cfg('school.email')) ?></a></p>
       <p><strong>Address</strong><br><?= e(cfg('school.address')) ?></p>
-      <p><a class="btn btn-ghost-light" href="<?= $root ?>admin/" target="_blank" rel="noopener">School staff login</a> <a class="btn btn-ghost-light" href="<?= $root ?>portal/login.php" target="_blank" rel="noopener">Parent login</a></p>
+      <p><a class="btn btn-ghost-light" href="<?= $root ?>admin/"<?= $tab ?>>School staff login</a> <a class="btn btn-ghost-light" href="<?= $root ?>portal/login.php"<?= $tab ?>>Parent login</a></p>
     </address>
   </div>
   <div class="wrap foot-base"><p>&copy; 2025 to <?= date('Y') ?> <?= e(cfg('school.name')) ?>. All rights reserved. </p></div>

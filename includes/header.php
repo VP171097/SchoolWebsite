@@ -1,4 +1,4 @@
-<?php $nav = $page['nav'] ?? ''; $root = $page['root'] ?? ''; $items = [
+<?php $nav = $page['nav'] ?? ''; $root = $page['root'] ?? ''; $loginFlow = in_array($page['path'] ?? '', ['login.php', 'admin/'], true) || str_starts_with((string)($page['path'] ?? ''), 'portal/'); $tab = $loginFlow ? '' : ' target="_blank" rel="noopener"';  $items = [
   'home' => ['./', 'Home'], 'about' => ['about.php', 'About Us'], 'facilities' => ['facilities.php', 'Facilities'],
   'gallery' => ['gallery.php', 'Gallery', [['gallery.php', 'Image Gallery'], ['video-gallery.php', 'Video Gallery']]],
   'faculty' => ['faculty.php', 'Faculties'], 'disclosure' => ['mandatory-disclosure.php', 'Mandatory Disclosure'],
@@ -15,7 +15,7 @@
         <?php if ($sub): ?><div class="dd">
           <a href="<?= $root . $href ?>"<?= $nav === $k ? ' aria-current="page"' : '' ?> aria-haspopup="true"><?= $label ?> <svg class="ic dd-caret" aria-hidden="true"><use href="#i-down"/></svg></a>
           <div class="dd-menu"><?php foreach ($sub as [$sh, $sl]): ?><a href="<?= $root . $sh ?>"><?= $sl ?></a><?php endforeach; ?></div></div>
-        <?php else: ?><a href="<?= $root . ($href === './' ? '' : $href) ?: './' ?>"<?= $nav === $k ? ' aria-current="page"' : '' ?><?= $k === 'login' ? ' target="_blank" rel="noopener"' : '' ?>><?= $label ?></a><?php endif; ?>
+        <?php else: ?><a href="<?= $root . ($href === './' ? '' : $href) ?: './' ?>"<?= $nav === $k ? ' aria-current="page"' : '' ?><?= $k === 'login' ? $tab : '' ?>><?= $label ?></a><?php endif; ?>
       <?php endforeach; ?>
       <a class="btn btn-sun nav-cta" href="<?= $root ?>portal/signup.php">Apply now</a>
     </nav>

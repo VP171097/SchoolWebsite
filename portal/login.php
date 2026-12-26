@@ -66,7 +66,7 @@ $page = portal_open('Parent login', null);
         <form method="post" class="inline-form"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="change"><button class="link-btn" type="submit">Use a different number</button></form>
       <?php endif; ?>
       <?php if ($step !== 'code') demo_logins('parent'); ?>
-      <p class="fine">New to the school? <a href="signup.php">Register and apply</a>. School staff? <a href="../admin/" target="_blank" rel="noopener">School login</a>. Need help? Call <a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a>.</p>
+      <p class="fine">New to the school? <a href="signup.php">Register and apply</a>. School staff? <a href="../admin/">School login</a>. Need help? Call <a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a>.</p>
     </div>
   </div>
 </section>

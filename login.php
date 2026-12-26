@@ -10,12 +10,12 @@ require __DIR__ . '/includes/header.php';
     <h1 class="p-title">Login</h1>
     <p class="sub-p" style="margin-top:-8px">Choose how you want to continue.</p>
     <div class="choose">
-      <a class="p-card choice" href="portal/login.php" target="_blank" rel="noopener">
+      <a class="p-card choice" href="portal/login.php">
         <span class="choice-ic" aria-hidden="true"><svg class="ic"><use href="#i-heart"/></svg></span>
         <h2>Parent login</h2><p>See your child's fees and receipts, track an application, and pay online. Sign in with your mobile number and an SMS code.</p>
         <span class="btn btn-primary">Parent login</span>
       </a>
-      <a class="p-card choice" href="admin/" target="_blank" rel="noopener">
+      <a class="p-card choice" href="admin/">
         <span class="choice-ic staff" aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span>
         <h2>School login</h2><p>For teachers, the office, the principal and management. Sign in with your school email and password.</p>
         <span class="btn btn-ghost">School login</span>
