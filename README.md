@@ -86,6 +86,13 @@ Staff sign in at `/admin/` with their own email and password. Roles:
 | Admissions officer | Enquiries and applications: review, verify documents, offer seats |
 | Accountant | Students, fees and payments, record cash and cheque payments, reports |
 | Principal | View everything, change nothing |
+| Teacher | Marks attendance only for the class assigned to them, for the dates assigned; can claim a class when its teacher is absent |
 | Management | Aggregated reports only, no names |
 
 Demo accounts (password `demo123`): `admin@`, `admissions@`, `accounts@`, `principal@`, `management@` + `vps.demo`. For a real install create the first administrator with `php tools/create-staff.php "Name" email@school.org admin 'a-strong-password'`, then add others from the Staff page.
+
+## Attendance
+
+Attendance follows the teacher roster. The administrator assigns a class teacher to a class and section for a date range (Teacher roster). A teacher opens My classes and sees only the classes they hold today, then marks the register from that class's student list. A teacher who will be absent marks the day, which opens their class to others. Another teacher claims it for that one day and can then mark it; it disappears from the absent teacher's list. Parents see the percentage and the last seven days on their dashboard, and the parent of a child marked absent gets an SMS (stubbed in the demo). The principal sees an all-classes overview; management sees attendance totals in Reports.
+
+Demo teachers (password `demo123`): anita@ (Class 3), rakesh@ (Class 1 and 2), meena@ (Class 6 and 7, absent today so they can be claimed), suman@ (Nursery to UKG), all @vps.demo.

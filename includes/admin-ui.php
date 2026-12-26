@@ -19,7 +19,9 @@ function admin_open(string $title, string $active, string $perm = ''): void {
     $tabs = [
         'reports' => ['reports.php', 'Reports', 'reports.view'], 'enquiries' => ['enquiries.php', 'Enquiries', 'enquiries.view'],
         'applications' => ['applications.php', 'Applications', 'applications.view'], 'students' => ['students.php', 'Students', 'students.view'],
-        'payments' => ['payments.php', 'Payments', 'payments.view'], 'staff' => ['users.php', 'Staff', 'users.manage'],
+        'payments' => ['payments.php', 'Payments', 'payments.view'],
+        'myclasses' => ['attendance.php', 'My classes', 'attendance.mark'], 'attview' => ['attendance-overview.php', 'Attendance', 'attendance.view'],
+        'roster' => ['roster.php', 'Teacher roster', 'roster.manage'], 'staff' => ['users.php', 'Staff', 'users.manage'],
     ];
     ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title><?= e($title) ?> | Admissions desk</title>

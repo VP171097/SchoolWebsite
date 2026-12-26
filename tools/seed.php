@@ -27,7 +27,8 @@ $year = (string)cfg('portal.academic_year');
 @mkdir($root . '/data/docs', 0750, true);
 
 /* ---- staff accounts (password demo123 for all) ---- */
-foreach ([['Office Administrator', 'admin@vps.demo', 'admin'], ['Admissions Officer', 'admissions@vps.demo', 'admissions'], ['Accountant', 'accounts@vps.demo', 'accountant'], ['Principal', 'principal@vps.demo', 'principal'], ['School Management', 'management@vps.demo', 'management']] as [$nm, $em, $rl])
+foreach ([['Office Administrator', 'admin@vps.demo', 'admin'], ['Admissions Officer', 'admissions@vps.demo', 'admissions'], ['Accountant', 'accounts@vps.demo', 'accountant'], ['Principal', 'principal@vps.demo', 'principal'], ['School Management', 'management@vps.demo', 'management'],
+         ['Anita Rao', 'anita@vps.demo', 'teacher'], ['Rakesh Menon', 'rakesh@vps.demo', 'teacher'], ['Meena Joshi', 'meena@vps.demo', 'teacher'], ['Suman Pillai', 'suman@vps.demo', 'teacher']] as [$nm, $em, $rl])
     if (!one('SELECT 1 FROM staff_users WHERE email = ?', [$em])) staff_create($nm, $em, $rl, 'demo123');
 
 /* ---- fee structure (dummy amounts) ---- */
@@ -118,6 +119,35 @@ foreach ($rows as $k => [$parent, $child, $gender, $class, $paid]) {
     enrolled($gid, ['child_name' => $child, 'dob' => dob_for($class), 'gender' => $gender, 'class_applying' => $class, 'father_name' => $parent, 'mother_name' => 'Family member', 'address' => $addr('Block ' . chr(65 + $k))], $paid, 1);
 }
 
+/* ---- teacher roster and attendance history ---- */
+$tid = fn(string $em) => (int)one('SELECT id FROM staff_users WHERE email = ?', [$em])['id'];
+$yStart = year_start($year) . '-04-01'; $yEnd = (year_start($year) + 1) . '-03-31';
+$roster = ['suman@vps.demo' => ['Nursery', 'LKG', 'UKG'], 'rakesh@vps.demo' => ['Class 1', 'Class 2'], 'anita@vps.demo' => ['Class 3'], 'meena@vps.demo' => ['Class 6', 'Class 7']];
+$teacherOf = [];
+foreach ($roster as $em => $cl) foreach ($cl as $c) {
+    db()->prepare("INSERT INTO teacher_assignments(staff_id, academic_year, class_name, section, kind, starts_on, ends_on, created_by, created_at) VALUES (?,?,?,?, 'class_teacher', ?,?,?,?)")->execute([$tid($em), $year, $c, 'A', $yStart, $yEnd, 'staff:1', now_utc()]);
+    $teacherOf[$c] = $tid($em);
+}
+mt_srand(7); $todayD = date('Y-m-d');
+$kids = all('SELECT s.id, ce.class_name, ce.section FROM students s JOIN class_enrollments ce ON ce.student_id = s.id AND ce.academic_year = ?', [$year]);
+for ($i = 40; $i >= 1; $i--) {
+    $d = date('Y-m-d', strtotime("-$i days")); if (date('N', strtotime($d)) === '7' || $d < $yStart) continue;
+    $seen = [];
+    foreach ($kids as $k) {
+        $by = $teacherOf[$k['class_name']] ?? $tid('suman@vps.demo'); $r = mt_rand(1, 100); $st = $r <= 4 ? 'absent' : ($r <= 7 ? 'late' : 'present');
+        db()->prepare('INSERT INTO attendance(student_id, on_date, status, marked_by, marked_at) VALUES (?,?,?,?,?)')->execute([$k['id'], $d, $st, $by, $d . ' 03:20:00']);
+        $seen[$k['class_name'] . '|' . $k['section']] = $by;
+    }
+    foreach ($seen as $key => $by) { [$c, $sec] = explode('|', $key); db()->prepare('INSERT INTO attendance_registers(academic_year, class_name, section, on_date, marked_by, submitted_at) VALUES (?,?,?,?,?,?)')->execute([$year, $c, $sec, $d, $by, $d . ' 03:20:00']); }
+}
+if (date('N') !== '7') {
+    db()->prepare('INSERT INTO teacher_absences(staff_id, on_date, reason, marked_by, created_at) VALUES (?,?,?,?,?)')->execute([$tid('meena@vps.demo'), $todayD, 'Not well', 'staff:' . $tid('meena@vps.demo'), now_utc()]);
+    foreach (['Class 1', 'Class 2'] as $c) {   // Rakesh has already taken today's registers; Anita's class and Meena's classes are still open
+        foreach (class_roster($c, 'A', $year) as $st) db()->prepare('INSERT OR REPLACE INTO attendance(student_id, on_date, status, marked_by, marked_at) VALUES (?,?,?,?,?)')->execute([$st['id'], $todayD, 'present', $teacherOf[$c], now_utc()]);
+        db()->prepare('INSERT INTO attendance_registers(academic_year, class_name, section, on_date, marked_by, submitted_at) VALUES (?,?,?,?,?,?)')->execute([$year, $c, 'A', $todayD, $teacherOf[$c], now_utc()]);
+    }
+}
+
 /* ---- a not-selected application and a few enquiries ---- */
 $kg = g('Karan Arora', '9000000020');
 $rej = app($kg, ['child_name' => 'Nikhil Arora', 'dob' => '2011-01-30', 'gender' => 'Male', 'class_applying' => 'Class 9', 'father_name' => 'Karan Arora', 'mother_name' => 'Rekha Arora', 'address' => $addr('E-2 Palm Court')], 'review', 1);
@@ -128,4 +158,4 @@ foreach ([['Sheetal Jain','9000000031','Class 2','Would like to visit on Saturda
 $n = fn($t) => one("SELECT COUNT(*) c FROM $t")['c'];
 echo "Seeded: {$n('guardians')} parents, {$n('applications')} applications, {$n('students')} students, {$n('invoices')} invoices, {$n('payments')} payments, {$n('receipts')} receipts.\n";
 echo "Parent demo logins (mobile, OTP 123456): 9000000001 (Rahul, has a due fee and an offer), 9000000002 (draft), 9000000003 (submitted), 9000000004 (review + enrolled)\n";
-echo "Staff demo logins at /admin/ (password demo123): admin@vps.demo, admissions@vps.demo, accounts@vps.demo, principal@vps.demo, management@vps.demo\n";
+echo "Staff demo logins at /admin/ (password demo123): admin@vps.demo, admissions@vps.demo, accounts@vps.demo, principal@vps.demo, management@vps.demo, and teachers anita@, rakesh@, meena@, suman@vps.demo\n";

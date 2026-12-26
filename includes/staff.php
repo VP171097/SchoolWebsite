@@ -7,6 +7,7 @@ const STAFF_ROLES = [
     'admissions' => ['Admissions officer', 'Handles enquiries and applications: reviews, verifies documents, offers seats.'],
     'accountant' => ['Accountant', 'Sees students, fees and payments, records cash and cheque payments, views reports.'],
     'principal'  => ['Principal', 'Views everything (enquiries, applications, students, payments, reports). Cannot change records.'],
+    'teacher'    => ['Teacher', 'Marks attendance only for the class assigned to them for the dates assigned, and can cover another class when its teacher is absent.'],
     'management' => ['Management', 'Sees the aggregated reports only. No names or personal details.'],
 ];
 
@@ -20,9 +21,12 @@ const STAFF_PERMS = [
     'payments.view'       => ['admin', 'principal', 'accountant'],
     'payments.record'     => ['admin', 'accountant'],
     'users.manage'        => ['admin'],
+    'attendance.mark'     => ['teacher'],
+    'attendance.view'     => ['admin', 'principal'],
+    'roster.manage'       => ['admin'],
 ];
 
-const STAFF_HOME = ['admin' => 'reports.php', 'principal' => 'reports.php', 'management' => 'reports.php', 'accountant' => 'payments.php', 'admissions' => 'applications.php'];
+const STAFF_HOME = ['admin' => 'reports.php', 'principal' => 'reports.php', 'management' => 'reports.php', 'accountant' => 'payments.php', 'admissions' => 'applications.php', 'teacher' => 'attendance.php'];
 
 function staff_user(): ?array {
     static $cache = [];

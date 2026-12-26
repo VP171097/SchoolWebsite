@@ -55,6 +55,12 @@ $pos = ['draft' => 0, 'submitted' => 1, 'under_review' => 2, 'offered' => 3, 'ac
           <?php else: ?><span>Fees</span><strong>All paid</strong><?php endif; ?>
         </div>
       </header>
+      <?php $att = attendance_summary((int)$s['id'], $year); if ($att['days']): ?>
+      <div class="att">
+        <div><span class="mute">Attendance this year</span><strong class="att-pct"><?= (int)$att['pct'] ?>%</strong><small class="mute"><?= (int)$att['came'] ?> of <?= (int)$att['days'] ?> school days<?= $att['absent'] ? ', ' . (int)$att['absent'] . ' absent' : '' ?></small></div>
+        <ul class="att-days" aria-label="Last seven school days"><?php foreach ($att['recent'] as $r): ?><li class="<?= e($r['status']) ?>" title="<?= e(fmt_date($r['on_date']) . ': ' . (ATT_STATUS[$r['status']] ?? $r['status']) . ', marked by ' . $r['by_name']) ?>"><span><?= e(date('D', strtotime($r['on_date']))) ?></span><b><?= $r['status'] === 'present' ? '✓' : ($r['status'] === 'late' ? 'L' : 'A') ?></b></li><?php endforeach; ?></ul>
+      </div>
+      <?php endif; ?>
       <div class="table-wrap"><table class="data inv">
         <thead><tr><th>Fee</th><th>Due date</th><th>Amount</th><th>Status</th><th><span class="sr">Action</span></th></tr></thead>
         <tbody>

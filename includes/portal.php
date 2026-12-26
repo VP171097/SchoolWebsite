@@ -115,6 +115,7 @@ function require_guardian(): array {
 }
 
 require_once __DIR__ . '/staff.php';
+require_once __DIR__ . '/attendance.php';
 
 /* ---------- applications ---------- */
 

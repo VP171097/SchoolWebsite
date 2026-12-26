@@ -76,6 +76,19 @@ $maxFunnel = max(1, $enq, $apps);
     <?php if ($methods): ?><p class="mute" style="margin-bottom:0">How parents paid: <?php foreach ($methods as $m) echo e($m['k']) . ' ' . (int)$m['c'] . ' (' . inr((int)$m['t']) . ') · '; ?></p><?php endif; ?></div>
 </div>
 
+<?php
+$since = date('Y-m-d', strtotime('-30 days'));
+$attAll = one("SELECT COUNT(*) t, SUM(status != 'absent') came FROM attendance WHERE on_date >= ?", [$since]);
+$attCls = all("SELECT ce.class_name k, COUNT(*) t, SUM(a.status != 'absent') came FROM attendance a JOIN class_enrollments ce ON ce.student_id = a.student_id AND ce.academic_year = ? WHERE a.on_date >= ? GROUP BY ce.class_name", [$year, $since]);
+usort($attCls, fn($x, $y) => att_class_order($x['k']) <=> att_class_order($y['k']));
+$attPct = (int)$attAll['t'] ? (int)round($attAll['came'] / $attAll['t'] * 100) : null;
+$todayMarked = (int)one('SELECT COUNT(*) v FROM attendance_registers WHERE on_date = ?', [$today])['v']; $classCount = (int)one('SELECT COUNT(*) v FROM (SELECT 1 FROM class_enrollments WHERE academic_year = ? GROUP BY class_name, section)', [$year])['v'];
+?>
+<div class="card"><h2 style="margin-top:0">Attendance, last 30 days</h2>
+  <?php if ($attPct === null): ?><p class="mute">No attendance has been marked yet.</p><?php else: ?>
+  <p><strong style="font-size:1.6rem"><?= $attPct ?>%</strong> of school days attended across the school. Today: <?= $todayMarked ?> of <?= $classCount ?> classes have been marked.</p>
+  <div class="wrap"><table><tbody><?php foreach ($attCls as $a): $pc = (int)round($a['came'] / $a['t'] * 100); ?><tr><td><?= e($a['k']) ?></td><td style="width:50%"><?= $bar($pc, 100, $pc < 85 ? 'r' : ($pc < 92 ? 'y' : 'g')) ?></td><td class="num"><strong><?= $pc ?>%</strong></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?></div>
+
 <div class="card"><h2 style="margin-top:0">Classes: seats and fees</h2>
   <div class="wrap"><table><thead><tr><th>Class</th><th class="num">Enrolled</th><th style="width:22%">Seats used (<?= $secs * $cap ?> per class)</th><th class="num">Collected</th><th class="num">Overdue</th></tr></thead><tbody>
   <?php foreach ($classes as $c): $e = (int)($cls[$c] ?? 0); $m = $money[$c] ?? ['paid' => 0, 'overdue' => 0]; $pct = $secs * $cap ? $e / ($secs * $cap) : 0; ?>

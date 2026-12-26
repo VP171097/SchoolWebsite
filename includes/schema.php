@@ -122,6 +122,47 @@ CREATE TABLE IF NOT EXISTS staff_users (
   last_login_at TEXT
 );
 
+-- Who teaches which class, and for what dates. A class teacher holds a class for a period; a substitute holds it for the days they claimed.
+CREATE TABLE IF NOT EXISTS teacher_assignments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  staff_id INTEGER NOT NULL REFERENCES staff_users(id),
+  academic_year TEXT NOT NULL,
+  class_name TEXT NOT NULL, section TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'class_teacher', -- class_teacher, substitute
+  covers_staff_id INTEGER REFERENCES staff_users(id),
+  starts_on TEXT NOT NULL, ends_on TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active',      -- active, cancelled
+  created_by TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_one_substitute ON teacher_assignments(class_name, section, starts_on) WHERE kind = 'substitute' AND status = 'active';
+
+CREATE TABLE IF NOT EXISTS teacher_absences (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  staff_id INTEGER NOT NULL REFERENCES staff_users(id),
+  on_date TEXT NOT NULL, reason TEXT, marked_by TEXT NOT NULL, created_at TEXT NOT NULL,
+  UNIQUE (staff_id, on_date)
+);
+
+CREATE TABLE IF NOT EXISTS attendance (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  student_id INTEGER NOT NULL REFERENCES students(id),
+  on_date TEXT NOT NULL,
+  status TEXT NOT NULL,                        -- present, absent, late
+  marked_by INTEGER NOT NULL REFERENCES staff_users(id),
+  assignment_id INTEGER REFERENCES teacher_assignments(id),
+  marked_at TEXT NOT NULL,
+  UNIQUE (student_id, on_date)
+);
+
+CREATE TABLE IF NOT EXISTS attendance_registers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  academic_year TEXT NOT NULL, class_name TEXT NOT NULL, section TEXT NOT NULL, on_date TEXT NOT NULL,
+  marked_by INTEGER NOT NULL REFERENCES staff_users(id),
+  assignment_id INTEGER REFERENCES teacher_assignments(id),
+  submitted_at TEXT NOT NULL,
+  UNIQUE (class_name, section, on_date)
+);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   at TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,

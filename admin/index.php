@@ -30,7 +30,7 @@ require __DIR__ . '/../includes/header.php';
     </form>
     <?php if ($demo): ?>
       <div class="demo-box"><strong>Demo staff accounts</strong> (password demo123)
-        <ul><li>admin@vps.demo: Office administrator (everything, plus staff accounts)</li><li>admissions@vps.demo: Admissions officer</li><li>accounts@vps.demo: Accountant</li><li>principal@vps.demo: Principal (view only)</li><li>management@vps.demo: Management (reports only)</li></ul></div>
+        <ul><li>admin@vps.demo: Office administrator (everything, plus staff accounts)</li><li>admissions@vps.demo: Admissions officer</li><li>accounts@vps.demo: Accountant</li><li>principal@vps.demo: Principal (view only)</li><li>management@vps.demo: Management (reports only)</li><li>Teachers: anita@ (Class 3), rakesh@ (Class 1 and 2), meena@ (Class 6 and 7, absent today), suman@ (Nursery to UKG), all @vps.demo</li></ul></div>
     <?php endif; ?>
     <p class="fine">Forgot your password? Ask the office administrator to reset it. <a href="../login.php">Back to login options</a></p>
   </div>
