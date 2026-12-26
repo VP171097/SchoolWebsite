@@ -17,7 +17,9 @@ $config = [
         'email'     => 'vpsgnoida@gmail.com',
         'hours'     => 'Monday to Saturday, 7:30 am to 2:00 pm',
         'founded'   => '6 April 2025',
-        'maps_query'=> 'FNG Road Sector 63A Noida 201301',
+        'maps_query'=> 'VPS Global School, FNG Road, Sector 63A, Noida',
+        'maps_latlng'=> '28.6247981,77.3981038',
+        'maps_link' => 'https://www.google.com/maps/place/VPS+GLOBAL+SCHOOL/@28.6247981,77.3981038,17z/data=!3m1!4b1!4m6!3m5!1s0x390cef27a23f5c25:0xb20ea71a13239949!8m2!3d28.6247981!4d77.3981038',
         'social'    => [
             'youtube'   => 'https://www.youtube.com/@vpsglobalschool',
             'instagram' => 'https://www.instagram.com/vps_global_school',

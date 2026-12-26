@@ -19,9 +19,9 @@ $q = rawurlencode(cfg('school.maps_query'));
         <p><svg class="ic"><use href="#i-mail"/></svg><a href="mailto:<?= e(cfg('school.email')) ?>"><?= e(cfg('school.email')) ?></a></p>
         <p><svg class="ic"><use href="#i-clock"/></svg><span><?= e(cfg('school.hours')) ?></span></p>
       </address>
-      <p style="margin-top:24px"><a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=<?= $q ?>" target="_blank" rel="noopener">Get directions in Google Maps</a></p>
+      <p style="margin-top:24px"><a class="btn btn-ghost" href="<?= e(cfg('school.maps_link')) ?>" target="_blank" rel="noopener">Get directions in Google Maps</a></p>
     </div>
-    <iframe class="map" title="Map showing VPS Global School" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=<?= $q ?>&output=embed"></iframe>
+    <iframe class="map" title="Map showing VPS Global School" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=<?= rawurlencode(cfg('school.maps_latlng')) ?>&z=17&output=embed"></iframe>
   </div>
 </section>
 <section class="section visit" id="enquire">
