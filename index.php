@@ -50,7 +50,7 @@ require __DIR__ . '/includes/header.php';
 <!-- Pillars -->
 <section class="apply-band" aria-labelledby="apply-h">
   <div class="wrap apply-in">
-    <div><h2 id="apply-h">Admissions are open for <?= e(cfg('portal.academic_year')) ?></h2>
+    <div><h2 id="apply-h">Admissions are open for <?= e(cfg('portal.admission_sessions')) ?></h2>
       <p>Register with your mobile number, fill in the application, upload documents and pay the admission fee online. Save and finish later.</p></div>
     <div class="apply-cta"><a class="btn btn-sun btn-xl" href="portal/signup.php">Apply now</a><a class="apply-dl" href="assets/downloads/VPS-Global-School-Admission-Form.pdf" download>Or download the admission form</a></div>
   </div>

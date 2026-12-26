@@ -40,6 +40,7 @@ $config = [
     'portal' => [
         'demo_mode'        => false,      // true shows OTP codes on screen and enables the mock payment page. NEVER on production.
         'academic_year'    => '2026-27',
+        'admission_sessions' => '2026-27 and 2027-28', // shown wherever the site says admissions are open
         'school_code'      => 'VPS',
         'sections'         => ['A', 'B', 'C'],
         'section_capacity' => 30,

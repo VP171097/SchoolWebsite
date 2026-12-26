@@ -11,7 +11,7 @@ require __DIR__ . '/includes/header.php';
     <h1>Admission process</h1>
     <p>Every child&rsquo;s learning journey begins with an opportunity. At our school, we don&rsquo;t just look at marks. We value passion, curiosity, and the willingness to learn. Our admission process focuses on identifying potential and providing a strong foundation where students can develop confidence, skills, and character for a brighter future.</p>
     <p style="margin-top:22px"><a class="btn btn-sun btn-xl" href="portal/signup.php">Apply now</a> <a class="btn btn-ghost btn-xl" href="assets/downloads/VPS-Global-School-Admission-Form.pdf" download>Admission form (PDF)</a></p>
-    <p class="fine" style="margin-top:12px">Admissions are open for <?= e(cfg('portal.academic_year')) ?>. You can also visit the school with the downloaded, filled form.</p>
+    <p class="fine" style="margin-top:12px">Admissions are open for <?= e(cfg('portal.admission_sessions')) ?>. You can also visit the school with the downloaded, filled form.</p>
   </div>
 </section>
 
