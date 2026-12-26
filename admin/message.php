@@ -17,6 +17,6 @@ admin_open('Message details', 'messages', 'messages.send'); admin_flash();
 <?php if (cfg('portal.demo_mode')): ?><p class="alert info">Demo: "Simulated" means the message was recorded but WhatsApp, email and SMS were not really sent. Use the WhatsApp link on each row to send by hand.</p><?php endif; ?>
 <div class="wrap"><table><thead><tr><th>Parent</th><th>Mobile</th><th>Result by channel</th><th></th></tr></thead><tbody>
 <?php foreach ($by as $gid => $list): $first = $list[0]; ?><tr><td><?= e($first['gname']) ?></td><td><?= e($first['mobile']) ?></td>
-  <td><?php foreach ($list as $r): ?><div><span class="badge <?= $badge[$r['status']] ?? 'b-grey' ?>"><?= e(ucfirst($r['channel'])) ?>: <?= e($r['status']) ?></span> <small class="mute"><?= e((string)$r['detail']) ?></small></div><?php endforeach; ?></td>
+  <td><?php foreach ($list as $r): ?><div><span class="badge <?= $badge[$r['status']] ?? 'b-grey' ?>"><?= e(['whatsapp'=>'WhatsApp','email'=>'Email','sms'=>'SMS','portal'=>'Portal'][$r['channel']] ?? $r['channel']) ?>: <?= e($r['status']) ?></span> <small class="mute"><?= e((string)$r['detail']) ?></small></div><?php endforeach; ?></td>
   <td><a class="btn alt" target="_blank" rel="noopener" href="<?= e(wa_link($first['mobile'], $first['rendered'])) ?>">Open in WhatsApp</a></td></tr><?php endforeach; ?></tbody></table></div>
 <?php admin_close();
