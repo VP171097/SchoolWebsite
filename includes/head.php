@@ -3,7 +3,7 @@
 $name   = cfg('school.name');
 $base   = rtrim((string)cfg('base_url', ''), '/');
 $canon  = $base ? $base . '/' . ltrim($page['path'] ?? '', '/') : '';
-$assetV = '1';
+$assetV = (string)max(filemtime(__DIR__ . '/../assets/css/style.css'), filemtime(__DIR__ . '/../assets/css/fonts.css')); // changes whenever the CSS does, so browsers never keep an old copy
 $root = $page['root'] ?? '';
 csrf_token(); // start the session before any output so the cookie can be sent
 ?><!doctype html>

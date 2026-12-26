@@ -1,29 +1,20 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
-$page = ['title' => 'Gallery | VPS Global School, Noida', 'desc' => 'Photos from classrooms, sports days and celebrations at VPS Global School, Noida.', 'path' => 'gallery.php', 'nav' => 'gallery'];
-$imgs = [];
-foreach (glob(__DIR__ . '/uploads/gallery/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', GLOB_BRACE) ?: [] as $f) $imgs[] = 'uploads/gallery/' . rawurlencode(basename($f));
-sort($imgs);
+$data = require __DIR__ . '/includes/school-data.php';
+$page = ['title' => 'Image gallery | VPS Global School, Noida', 'desc' => 'Photos of celebrations, yoga day, picnics and activities at VPS Global School, Noida.', 'path' => 'gallery.php', 'nav' => 'gallery'];
 require __DIR__ . '/includes/head.php';
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="page-hero">
-  <div class="wrap"><h1>Life at VPS in pictures</h1><p>Classrooms, sports, celebrations and everyday moments from the school.</p></div>
+  <div class="wrap"><h1>Image gallery</h1><p>Celebrations, competitions and everyday moments at VPS.</p></div>
 </section>
-<section class="section" style="padding-top:24px">
-  <div class="wrap">
-    <?php if ($imgs): ?>
-      <div class="gallery">
-        <?php foreach ($imgs as $i): ?><a href="<?= e($i) ?>" target="_blank" rel="noopener"><img src="<?= e($i) ?>" alt="Moment from school life at VPS Global School" loading="lazy" decoding="async"></a><?php endforeach; ?>
-      </div>
-    <?php else: ?>
-      <div class="empty">
-        <h2>Photos are on their way</h2>
-        <p>The first campus photos will appear here. In the meantime, the best way to see the school is to <a href="index.php#visit">book a visit</a>.</p>
-        <p class="fine">For staff: upload .jpg, .png or .webp files to <code>uploads/gallery/</code> and they show up here automatically. Resize photos to about 1600 px wide first.</p>
-      </div>
-    <?php endif; ?>
-  </div>
-</section>
+<section class="section" style="padding-top:24px"><div class="wrap"><div class="albums">
+  <?php foreach ($data['albums'] as [$t, $f]): $u = $data['old'] . 'sdpadminsess/webgallery/' . $f . '.jpg'; ?>
+    <a href="<?= e($u) ?>" target="_blank" rel="noopener"><div class="im"><img src="<?= e($u) ?>" alt="<?= e($t) ?> at VPS Global School" loading="lazy" decoding="async"></div><div class="cap"><?= e($t) ?></div></a>
+  <?php endforeach; ?>
+</div>
+<?php $extra = []; foreach (glob(__DIR__ . '/uploads/gallery/*.{jpg,jpeg,png,webp}', GLOB_BRACE) ?: [] as $f) $extra[] = 'uploads/gallery/' . rawurlencode(basename($f)); if ($extra): ?>
+<h2 style="margin-top:40px">More photos</h2><div class="gallery"><?php foreach ($extra as $i): ?><a href="<?= e($i) ?>" target="_blank" rel="noopener"><img src="<?= e($i) ?>" alt="Moment from school life" loading="lazy"></a><?php endforeach; ?></div><?php endif; ?>
+</div></section>
 <?php require __DIR__ . '/includes/footer.php'; ?>

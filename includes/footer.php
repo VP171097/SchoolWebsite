@@ -1,11 +1,14 @@
 </main>
 <?php $root = $page['root'] ?? ''; ?>
+<section class="join-band">
+  <div class="wrap join-in"><div><h2>Join our school community today!</h2><p>Start your academic journey and discover the skills, confidence and values within you.</p></div>
+    <a class="btn btn-sun btn-lg" href="<?= $root ?>portal/signup.php">Start your journey</a></div>
+</section>
 <footer class="site-footer">
   <div class="wrap foot-grid">
     <div class="foot-brand">
       <a class="brand brand-light" href="<?= $root ?: './' ?>"><img class="mark" src="<?= $root ?>assets/img/logo.png" width="46" height="46" alt=""><span class="brand-text"><strong><?= e(cfg('school.name')) ?></strong></span></a>
-      <p><?= e(cfg('school.tagline')) ?>.</p>
-      <?php if (cfg('school.affiliation')): ?><p class="fine"><?= e(cfg('school.affiliation')) ?></p><?php endif; ?>
+      <p>Aims at quality education and pursuit of excellence in all fields and in life itself, to inspire students to be morally upright and possess qualities of integrity, truthfulness and honesty.</p>
       <div class="social">
         <?php foreach (['youtube' => 'i-yt', 'instagram' => 'i-ig', 'facebook' => 'i-fb'] as $k => $ic): if (cfg("school.social.$k")): ?>
           <a href="<?= e(cfg("school.social.$k")) ?>" rel="noopener" target="_blank" aria-label="<?= ucfirst($k) ?>"><svg class="ic"><use href="#<?= $ic ?>"/></svg></a>
@@ -13,36 +16,34 @@
       </div>
     </div>
     <div>
-      <h2>School</h2>
+      <h2>Quick links</h2>
       <ul>
-        <li><a href="<?= $root ?>admission.php">Admission</a></li>
-        <li><a href="<?= $root ?>gallery.php">Gallery</a></li>
-        <li><a href="<?= $root ?>mandatory-disclosure.php">Mandatory disclosure</a></li>
-        <li><a href="<?= $root ?>contact.php">Contact</a></li>
-      </ul>
-    </div>
-    <div>
-      <h2>Policies</h2>
-      <ul>
-        <li><a href="<?= $root ?>privacy.php">Privacy policy</a></li>
+        <li><a href="<?= $root ?>./">Home</a></li>
+        <li><a href="<?= $root ?>about.php">About us</a></li>
+        <li><a href="<?= $root ?>contact.php">Contact us</a></li>
         <li><a href="<?= $root ?>terms.php">Terms and conditions</a></li>
+        <li><a href="<?= $root ?>privacy.php">Privacy policy</a></li>
         <li><a href="<?= $root ?>refund.php">Refund policy</a></li>
       </ul>
     </div>
+    <div>
+      <h2>School hours</h2>
+      <ul class="hours"><li><span>Monday to Friday</span> 7:30 to 14:00</li><li><span>Saturday</span> 7:30 to 14:00</li><li><span>Sunday</span> Closed</li></ul>
+    </div>
     <address>
-      <h2>Visit or call</h2>
-      <p><?= e(cfg('school.address')) ?></p>
-      <p><a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a><br><a href="mailto:<?= e(cfg('school.email')) ?>"><?= e(cfg('school.email')) ?></a></p>
-      <p><?= e(cfg('school.hours')) ?></p>
+      <h2>Contact information</h2>
+      <p><strong>Phone</strong><br><a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a></p>
+      <p><strong>Email</strong><br><a href="mailto:<?= e(cfg('school.email')) ?>"><?= e(cfg('school.email')) ?></a></p>
+      <p><strong>Address</strong><br><?= e(cfg('school.address')) ?></p>
     </address>
   </div>
-  <div class="wrap foot-base"><p>&copy; <?= date('Y') ?> <?= e(cfg('school.name')) ?>. All rights reserved. <a class="staff-link" href="<?= $root ?>admin/">Staff login</a></p></div>
+  <div class="wrap foot-base"><p>&copy; 2025 to <?= date('Y') ?> <?= e(cfg('school.name')) ?>. All rights reserved. <a class="staff-link" href="<?= $root ?>admin/">Staff login</a></p></div>
 </footer>
 
 <a class="wa-float" href="https://wa.me/<?= e(cfg('school.whatsapp')) ?>?text=<?= rawurlencode('Hello, I would like to know about admission at ' . cfg('school.name') . '.') ?>" target="_blank" rel="noopener" aria-label="Chat with the school on WhatsApp">
   <svg class="ic"><use href="#i-wa"/></svg><span>Chat on WhatsApp</span>
 </a>
 
-<script src="<?= $root ?>assets/js/app.js?v=1" defer></script>
+<script src="<?= $root ?>assets/js/app.js?v=<?= (int)@filemtime(__DIR__ . '/../assets/js/app.js') ?>" defer></script>
 </body>
 </html>

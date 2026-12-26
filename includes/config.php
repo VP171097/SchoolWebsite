@@ -21,7 +21,7 @@ $config = [
         'social'    => [
             'youtube'   => 'https://www.youtube.com/@vpsglobalschool',
             'instagram' => 'https://www.instagram.com/vps_global_school',
-            'facebook'  => '',
+            'facebook'  => 'https://www.facebook.com/share/1DYmdzg3PA/',
         ],
         // Set once verified, e.g. 'CBSE, affiliation no. ...'. Shown in the footer when not empty.
         'affiliation' => '',

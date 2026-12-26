@@ -212,6 +212,16 @@ require __DIR__ . '/includes/header.php';
 </section>
 
 <!-- FAQ -->
+<section class="section" id="testimonials">
+  <div class="wrap">
+    <h2 style="max-width:22ch">What parents say about our school</h2>
+    <div class="tgrid" style="margin-top:24px">
+      <?php $sd = require __DIR__ . '/includes/school-data.php'; foreach (array_slice($sd['testimonials'], 0, 3) as [$n, $q]): ?>
+        <figure><blockquote>&ldquo;<?= e($q) ?>&rdquo;</blockquote><figcaption><span class="ini"><?= e(strtoupper($n[0])) ?></span><span><strong><?= e($n) ?></strong><small>Parent</small></span></figcaption></figure>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
 <section class="section" id="faq">
   <div class="wrap faq-wrap">
     <h2>Questions parents ask first</h2>

@@ -1,7 +1,8 @@
 <?php $nav = $page['nav'] ?? ''; $root = $page['root'] ?? ''; $items = [
-  'home' => ['./', 'Home'], 'admission' => ['admission.php', 'Admission'],
-  'gallery' => ['gallery.php', 'Gallery'], 'contact' => ['contact.php', 'Contact'],
-  'login' => ['login.php', 'Login'],
+  'home' => ['./', 'Home'], 'about' => ['about.php', 'About Us'], 'facilities' => ['facilities.php', 'Facilities'],
+  'gallery' => ['gallery.php', 'Gallery', [['gallery.php', 'Image Gallery'], ['video-gallery.php', 'Video Gallery']]],
+  'faculty' => ['faculty.php', 'Faculties'], 'disclosure' => ['mandatory-disclosure.php', 'Mandatory Disclosure'],
+  'admission' => ['admission.php', 'Admission'], 'contact' => ['contact.php', 'Contact Us'], 'login' => ['login.php', 'Login'],
 ]; ?>
 <header class="site-header" id="top">
   <div class="wrap bar">
@@ -10,8 +11,11 @@
       <span class="brand-text"><strong><?= e(cfg('school.name')) ?></strong><small><?= e(cfg('school.city')) ?>, Sector 63A</small></span>
     </a>
     <nav class="nav" id="nav" aria-label="Main">
-      <?php foreach ($items as $k => [$href, $label]): ?>
-        <a href="<?= $root . ($href === './' ? '' : $href) ?: './' ?>"<?= $nav === $k ? ' aria-current="page"' : '' ?>><?= $label ?></a>
+      <?php foreach ($items as $k => $it): [$href, $label] = $it; $sub = $it[2] ?? null; ?>
+        <?php if ($sub): ?><div class="dd">
+          <a href="<?= $root . $href ?>"<?= $nav === $k ? ' aria-current="page"' : '' ?> aria-haspopup="true"><?= $label ?> <svg class="ic dd-caret" aria-hidden="true"><use href="#i-down"/></svg></a>
+          <div class="dd-menu"><?php foreach ($sub as [$sh, $sl]): ?><a href="<?= $root . $sh ?>"><?= $sl ?></a><?php endforeach; ?></div></div>
+        <?php else: ?><a href="<?= $root . ($href === './' ? '' : $href) ?: './' ?>"<?= $nav === $k ? ' aria-current="page"' : '' ?>><?= $label ?></a><?php endif; ?>
       <?php endforeach; ?>
       <a class="btn btn-sun nav-cta" href="<?= $root ?>portal/signup.php">Apply now</a>
     </nav>

@@ -1,5 +1,5 @@
 // Minimal offline shell: static assets are cached, pages go to the network first.
-const V = 'vps-v2';
+const V = 'vps-v3';
 const CORE = ['assets/css/style.css', 'assets/css/fonts.css', 'assets/js/app.js', 'assets/fonts/bricolage-grotesque.woff2', 'assets/fonts/figtree.woff2', 'assets/img/logo.png', 'offline.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
