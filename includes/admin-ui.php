@@ -28,8 +28,8 @@ function admin_open(string $title, string $active, string $perm = ''): void {
 <style>
 :root{--ink:#101b3d;--cobalt:#2f4bff;--mist:#eef3ff;--line:#d9e1f5;--paper:#fafbff;--muted:#4a5680}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
-header.top{background:var(--ink);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header.top a{color:#cdd8ff;text-decoration:none}header.top nav{display:flex;gap:4px;flex-wrap:wrap}header.top nav a{padding:8px 14px;border-radius:99px}header.top nav a.on{background:#fff;color:var(--ink);font-weight:600}
+header.top{background:var(--ink);color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:nowrap}@media(max-width:1250px){header.top{flex-wrap:wrap}}
+header.top a{color:#cdd8ff;text-decoration:none}header.top a.brand{display:flex;align-items:center;gap:10px;color:#fff;white-space:nowrap}header.top a.brand img{border-radius:8px;background:#fff}header.top a.brand span{line-height:1.2}header.top a.brand small{display:block;opacity:.7;font-size:.78rem}header.top .who{display:flex;align-items:center;gap:12px;white-space:nowrap;font-size:.9rem;line-height:1.2}header.top .who small{display:block;opacity:.7}header.top nav{display:flex;gap:2px;flex-wrap:nowrap}@media(max-width:1250px){header.top nav{flex-wrap:wrap}}header.top nav a{padding:8px 11px;white-space:nowrap;border-radius:99px}header.top nav a.on{background:#fff;color:var(--ink);font-weight:600}
 main{max-width:1200px;margin:0 auto;padding:20px}h1{font-size:1.5rem;margin:0 0 16px}h2{font-size:1.1rem;margin:24px 0 10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.chips a{padding:6px 12px;border-radius:99px;background:var(--mist);color:var(--ink);text-decoration:none;border:1px solid var(--line)}.chips a.on{background:var(--cobalt);color:#fff;border-color:var(--cobalt)}
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{background:var(--mist);font-size:13px}
@@ -41,10 +41,12 @@ button.alt,.btn.alt{background:#fff;color:var(--ink);border-color:var(--line)}bu
 dl.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:0}dl.kv dt{color:var(--muted)}dl.kv dd{margin:0}
 .alert{padding:10px 14px;border-radius:10px;margin-bottom:10px}.alert.ok{background:#d7f5ea;color:#0b5c45}.alert.bad{background:#ffe3e7;color:#8e1229}.alert.info{background:#dfe8ff;color:#1f33c4}
 .mute{color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}form.inline{display:inline}
+.payform summary{cursor:pointer;font-weight:600;color:var(--cobalt)}.payform form{display:grid;gap:10px;background:#f4f7ff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:8px;max-width:380px}
+.payform label{display:grid;gap:4px;font-size:.85rem}.payform label.check{display:flex;gap:8px;align-items:flex-start}.payform label.check input{margin-top:3px}.payform input,.payform select{width:100%;box-sizing:border-box}.payform label.check input{width:auto}
 </style></head><body>
-<header class="top"><strong><?= e(cfg('school.name')) ?> · School desk</strong>
+<header class="top"><a class="brand" href="<?= e(STAFF_HOME[$u['role']] ?? 'reports.php') ?>"><img src="../assets/img/logo.png" width="44" height="44" alt=""><span><strong><?= e(cfg('school.name')) ?></strong><small>School desk</small></span></a>
   <nav><?php foreach ($tabs as $k => [$href, $l, $pm]): if (!can($pm)) continue; ?><a href="<?= $href ?>" class="<?= $active === $k ? 'on' : '' ?>"><?= $l ?></a><?php endforeach; ?></nav>
-  <span><?= e($u['name']) ?> <small style="opacity:.7">(<?= e(STAFF_ROLES[$u['role']][0]) ?>)</small> &nbsp; <a href="index.php?logout=1">Sign out</a></span></header>
+  <span class="who"><span><?= e($u['name']) ?><small><?= e(STAFF_ROLES[$u['role']][0]) ?></small></span><a href="index.php?logout=1">Sign out</a></span></header>
 <main><h1><?= e($title) ?></h1>
 <?php }
 function admin_close(): void { echo "</main></body></html>"; }
