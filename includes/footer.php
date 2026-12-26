@@ -24,6 +24,7 @@
         <li><a href="<?= $root ?>terms.php">Terms and conditions</a></li>
         <li><a href="<?= $root ?>privacy.php">Privacy policy</a></li>
         <li><a href="<?= $root ?>refund.php">Refund policy</a></li>
+        <li><a href="<?= $root ?>admin/" target="_blank" rel="noopener">School staff login</a></li>
       </ul>
     </div>
     <div>
@@ -35,9 +36,10 @@
       <p><strong>Phone</strong><br><a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a></p>
       <p><strong>Email</strong><br><a href="mailto:<?= e(cfg('school.email')) ?>"><?= e(cfg('school.email')) ?></a></p>
       <p><strong>Address</strong><br><?= e(cfg('school.address')) ?></p>
+      <p><a class="btn btn-ghost-light" href="<?= $root ?>admin/" target="_blank" rel="noopener">School staff login</a> <a class="btn btn-ghost-light" href="<?= $root ?>portal/login.php" target="_blank" rel="noopener">Parent login</a></p>
     </address>
   </div>
-  <div class="wrap foot-base"><p>&copy; 2025 to <?= date('Y') ?> <?= e(cfg('school.name')) ?>. All rights reserved. <a class="staff-link" href="<?= $root ?>admin/" target="_blank" rel="noopener">Staff login</a></p></div>
+  <div class="wrap foot-base"><p>&copy; 2025 to <?= date('Y') ?> <?= e(cfg('school.name')) ?>. All rights reserved. </p></div>
 </footer>
 
 <a class="wa-float" href="https://wa.me/<?= e(cfg('school.whatsapp')) ?>?text=<?= rawurlencode('Hello, I would like to know about admission at ' . cfg('school.name') . '.') ?>" target="_blank" rel="noopener" aria-label="Chat with the school on WhatsApp">
