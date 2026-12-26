@@ -1,0 +1,7 @@
+data/*.sqlite*
+includes/config.local.php
+node_modules/
+.DS_Store
+data/docs/*
+!data/docs/.gitkeep
+data/sms.log

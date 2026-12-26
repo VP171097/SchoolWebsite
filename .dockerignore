@@ -1,0 +1,6 @@
+.git
+data/*.sqlite*
+data/docs/*
+data/sms.log
+includes/config.local.php
+node_modules

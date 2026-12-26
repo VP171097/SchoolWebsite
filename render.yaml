@@ -1,0 +1,5 @@
+services:
+  - type: web
+    name: vps-school-demo
+    runtime: docker
+    plan: free
