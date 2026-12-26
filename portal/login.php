@@ -65,9 +65,10 @@ $page = portal_open('Parent login', null);
       <?php endif; ?>
       <?php if (cfg('portal.demo_mode')): ?>
         <div class="demo-box"><strong>Demo accounts</strong> (code 123456)
-          <ul><li>9000000001 Rahul Verma: enrolled child with a fee due, plus a seat offer</li><li>9000000002 Priya Singh: unfinished application</li><li>9000000003 Amit Sharma: submitted application</li><li>9000000004 Neha Gupta: one under review, one enrolled</li></ul></div>
+          <ul><li>9000000001 Rahul Verma: enrolled child with a fee due, plus a seat offer</li><li>9000000002 Priya Singh: unfinished application</li><li>9000000003 Amit Sharma: submitted application</li><li>9000000004 Neha Gupta: one under review, one enrolled</li></ul>
+          <p style="margin:8px 0 0">School office: <a href="../admin/">/admin/</a>, password <strong>demo123</strong></p></div>
       <?php endif; ?>
-      <p class="fine">New to the school? Enter your mobile number and start an application after signing in. Need help? Call <a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a>.</p>
+      <p class="fine">New to the school? Enter your mobile number and start an application after signing in. School staff? <a href="../admin/">Open the admissions desk</a>. Need help? Call <a href="tel:+91<?= e(cfg('school.phone')) ?>"><?= e(cfg('school.phone')) ?></a>.</p>
     </div>
   </div>
 </section>

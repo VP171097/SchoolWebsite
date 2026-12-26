@@ -5,6 +5,19 @@ require __DIR__ . '/../includes/portal-layout.php';
 $g = require_guardian();
 $year = (string)cfg('portal.academic_year');
 
+// Parents can discard a draft they no longer want. Submitted applications cannot be deleted here.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete_draft') {
+    $d = csrf_ok($_POST['csrf'] ?? null) ? app_for_guardian((int)($_POST['id'] ?? 0), (int)$g['id']) : null;
+    if ($d && $d['status'] === 'draft') {
+        foreach (all('SELECT stored_name FROM documents WHERE application_id = ?', [$d['id']]) as $f) @unlink(docs_dir() . '/' . $f['stored_name']);
+        db()->prepare('DELETE FROM documents WHERE application_id = ?')->execute([$d['id']]);
+        db()->prepare("DELETE FROM applications WHERE id = ? AND status = 'draft'")->execute([$d['id']]);
+        audit('guardian:' . $g['id'], 'draft_deleted', 'application', (int)$d['id'], $d['app_no']);
+        header('Location: ./?msg=deleted'); exit;
+    }
+    header('Location: ./'); exit;
+}
+
 $students = all('SELECT id FROM students WHERE guardian_id = ? ORDER BY id', [$g['id']]);
 $apps = all("SELECT * FROM applications WHERE guardian_id = ? AND status != 'accepted' ORDER BY id DESC", [$g['id']]);
 $flash = $_GET['msg'] ?? '';
@@ -17,6 +30,7 @@ $pos = ['draft' => 0, 'submitted' => 1, 'under_review' => 2, 'offered' => 3, 'ac
   <div class="wrap p-wrap">
     <h1 class="p-title">Hello, <?= e(explode(' ', $g['name'])[0]) ?></h1>
     <?php if ($flash === 'submitted'): ?><p class="alert ok" role="status">Application submitted. The office will review it and contact you.</p><?php endif; ?>
+    <?php if ($flash === 'deleted'): ?><p class="alert info" role="status">Draft deleted.</p><?php endif; ?>
     <?php if ($flash === 'paid'): ?><p class="alert ok" role="status">Payment received. Your receipt is ready below.</p><?php endif; ?>
 
     <?php foreach ($students as $sr): $s = student_card((int)$sr['id']);
@@ -77,7 +91,12 @@ $pos = ['draft' => 0, 'submitted' => 1, 'under_review' => 2, 'offered' => 3, 'ac
 
       <?php if ($a['status'] === 'draft'): ?>
         <p>Your application is saved. Pick up where you left off.</p>
-        <a class="btn btn-primary" href="apply.php?id=<?= (int)$a['id'] ?>&step=<?= (int)max(1, $a['step']) ?>">Continue application</a>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="apply.php?id=<?= (int)$a['id'] ?>&step=<?= (int)max(1, $a['step']) ?>">Continue application</a>
+          <form method="post" onsubmit="return confirm('Delete this draft? Anything you entered and any documents you uploaded will be removed.')">
+            <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="delete_draft"><input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
+            <button class="btn btn-ghost btn-danger" type="submit">Delete draft</button></form>
+        </div>
       <?php elseif ($a['status'] === 'submitted'): ?>
         <p>We have received your application. The office will check it and contact you on <?= e($g['mobile']) ?>.</p>
         <a class="link-btn" href="apply.php?id=<?= (int)$a['id'] ?>&step=4">View what you submitted</a>

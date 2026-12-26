@@ -417,3 +417,7 @@ table.inv th, table.inv td { padding: 14px 16px; } table.inv .act { text-align: 
 .palm { transform-origin: 650px 452px; animation: sway 6s ease-in-out infinite; }
 @keyframes sway { 50% { transform: rotate(1.6deg); } }
 @media (prefers-reduced-motion: reduce) { .glint, .palm { animation: none; } }
+
+.btn-danger { color: #8e1229; border-color: #f0b4be; } .btn-danger:hover { background: #ffe3e7; border-color: #8e1229; color: #8e1229; }
+.staff-link { margin-left: 14px; color: inherit; opacity: .75; text-decoration: underline; text-underline-offset: 3px; }
+.cta-row form { margin: 0; }
