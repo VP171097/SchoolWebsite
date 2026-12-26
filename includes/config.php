@@ -37,10 +37,23 @@ $config = [
     // SQLite file. Keep it outside the public web root on production if you can.
     'db_path' => __DIR__ . '/../data/school.sqlite',
 
+    // Welcome popup on the home page. Edit the offers here. Keep only things the school really offers.
+    'promo' => [
+        'enabled' => true,
+        'title'   => 'Admissions are open',
+        'sub'     => 'Session 2027-28',
+        'offers'  => [
+            ['book',  'Apply online in about 10 minutes', 'Save a draft and finish later. No queue.'],
+            ['bus',   'Visit the school and meet us',     'Walk in Monday to Saturday, 7:30 am to 2:00 pm.'],
+            ['star',  'Download the form, fill it at home', 'Prefer paper? Bring the filled form to the school.'],
+        ],
+    ],
+
     'portal' => [
         'demo_mode'        => false,      // true shows OTP codes on screen and enables the mock payment page. NEVER on production.
         'academic_year'    => '2026-27',
-        'admission_sessions' => '2026-27 and 2027-28', // shown wherever the site says admissions are open
+        'admission_sessions' => '2027-28', // shown wherever the site says admissions are open
+        'admission_year'   => '2027-28',   // new applications are filed under this session
         'school_code'      => 'VPS',
         'sections'         => ['A', 'B', 'C'],
         'section_capacity' => 30,

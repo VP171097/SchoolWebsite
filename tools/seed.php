@@ -41,6 +41,14 @@ foreach ($classes as $i => $c) {
         $ins->execute([$year, $c, $h, 'term', $term, $d]);
 }
 
+// Next session: admissions are open for 2027-28, so its admission fee and terms exist too.
+$ins27 = db()->prepare('INSERT INTO fee_structures(academic_year, class_name, head, kind, amount_paise, due_date) VALUES (?,?,?,?,?,?)');
+foreach ($classes as $i => $c) {
+    $term = $i <= 2 ? 1300000 : ($i <= 7 ? 1500000 : ($i <= 10 ? 1700000 : 1900000));
+    $ins27->execute(['2027-28', $c, 'Admission fee', 'admission', 1100000, '2027-04-01']);
+    foreach ([['Term 1 tuition', '2027-04-10'], ['Term 2 tuition', '2027-08-10'], ['Term 3 tuition', '2027-12-10']] as [$h, $d]) $ins27->execute(['2027-28', $c, $h, 'term', $term, $d]);
+}
+
 /* ---- helpers ---- */
 function g(string $name, string $mobile, string $email = ''): int {
     db()->prepare('INSERT INTO guardians(name, mobile, email, created_at) VALUES (?,?,?,?)')->execute([$name, $mobile, $email ?: null, now_utc()]);
@@ -54,7 +62,8 @@ function dummy_doc(int $appId, string $kind): void {
         ->execute([$appId, $kind, $kind . '.pdf', $name, 'application/pdf', filesize(__DIR__ . '/../data/docs/' . $name), 0, now_utc()]);
 }
 function app(int $gid, array $f, string $status = 'draft', int $docs = 0): int {
-    $id = new_application($gid);
+    // Children already in school belong to the current session; applications still being processed are for the open session.
+    $id = new_application($gid, in_array($status, ['draft', 'submitted', 'under_review'], true) ? null : (string)cfg('portal.academic_year'));
     $f += ['previous_school' => null, 'notes' => null];
     db()->prepare('UPDATE applications SET child_name=?, dob=?, gender=?, class_applying=?, previous_school=?, father_name=?, mother_name=?, address=?, notes=?, step=? WHERE id=?')
         ->execute([$f['child_name'] ?? null, $f['dob'] ?? null, $f['gender'] ?? null, $f['class_applying'] ?? null, $f['previous_school'], $f['father_name'] ?? null, $f['mother_name'] ?? null, $f['address'] ?? null, $f['notes'], $f['step'] ?? 4, $id]);

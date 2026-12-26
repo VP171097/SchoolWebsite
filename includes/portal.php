@@ -119,9 +119,9 @@ require_once __DIR__ . '/attendance.php';
 
 /* ---------- applications ---------- */
 
-function new_application(int $guardianId): int {
-    return (int)tx(function () use ($guardianId) {
-        $year = (string)cfg('portal.academic_year');
+function new_application(int $guardianId, ?string $year = null): int {
+    return (int)tx(function () use ($guardianId, $year) {
+        $year = $year ?: (string)cfg('portal.admission_year');
         $no = sprintf('APP-%d-%04d', year_start($year), next_number('app-' . year_start($year)));
         $now = now_utc();
         db()->prepare('INSERT INTO applications(app_no, guardian_id, academic_year, created_at, updated_at) VALUES (?,?,?,?,?)')
@@ -324,7 +324,10 @@ function fail_payment(string $orderId, string $reason): void {
 /* ---------- reporting ---------- */
 
 function student_card(int $studentId, ?string $year = null): ?array {
-    $year = $year ?: (string)cfg('portal.academic_year');
+    if (!$year) { // the class of the current session, else the newest one (a child admitted for next session)
+        $cur = (string)cfg('portal.academic_year');
+        $year = (string)(one('SELECT academic_year FROM class_enrollments WHERE student_id = ? ORDER BY (academic_year = ?) DESC, academic_year DESC LIMIT 1', [$studentId, $cur])['academic_year'] ?? $cur);
+    }
     return one('SELECT s.*, ce.class_name, ce.section, ce.roll_no, ce.academic_year FROM students s
                 LEFT JOIN class_enrollments ce ON ce.student_id = s.id AND ce.academic_year = ? WHERE s.id = ?', [$year, $studentId]);
 }

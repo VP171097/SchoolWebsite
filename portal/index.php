@@ -42,7 +42,7 @@ $pos = ['draft' => 0, 'submitted' => 1, 'under_review' => 2, 'offered' => 3, 'ac
         $inv = all("SELECT i.*, r.receipt_no, p.id AS pay_id FROM invoices i
                     LEFT JOIN payments p ON p.invoice_id = i.id AND p.status = 'paid'
                     LEFT JOIN receipts r ON r.payment_id = p.id
-                    WHERE i.student_id = ? AND i.academic_year = ? ORDER BY i.due_date, i.id", [$s['id'], $year]);
+                    WHERE i.student_id = ? ORDER BY i.due_date, i.id", [$s['id']]);
         $due = 0; $overdue = 0;
         foreach ($inv as $i) if ($i['status'] === 'unpaid') { $due += (int)$i['amount_paise']; if ($i['due_date'] < date('Y-m-d')) $overdue += (int)$i['amount_paise']; }
     ?>

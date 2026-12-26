@@ -132,4 +132,19 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
+
+  /* Welcome popup: once per visit, closes with X, Esc, "Maybe later" or a click outside */
+  (() => {
+    const box = document.getElementById('promo'); if (!box) return;
+    try { if (sessionStorage.getItem('promoSeen')) return; } catch (e) {}
+    let opener = null;
+    const close = () => { box.classList.remove('on'); setTimeout(() => { box.hidden = true; }, 250); try { sessionStorage.setItem('promoSeen', '1'); } catch (e) {} document.removeEventListener('keydown', onKey); if (opener && opener.focus) opener.focus(); };
+    const onKey = (ev) => { if (ev.key === 'Escape') close(); };
+    setTimeout(() => {
+      opener = document.activeElement; box.hidden = false; requestAnimationFrame(() => box.classList.add('on'));
+      document.addEventListener('keydown', onKey); const x = box.querySelector('.promo-x'); if (x) x.focus();
+    }, 1200);
+    box.addEventListener('click', (ev) => { if (ev.target === box || ev.target.closest('[data-promo-close]')) close(); });
+    box.querySelector('.promo-cta').addEventListener('click', () => { try { sessionStorage.setItem('promoSeen', '1'); } catch (e) {} });
+  })();
 })();

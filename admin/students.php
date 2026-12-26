@@ -7,8 +7,8 @@ $q = trim((string)($_GET['q'] ?? '')); $cl = (string)($_GET['class'] ?? '');
 $sql = "SELECT s.*, ce.class_name, ce.section, ce.roll_no, g.name gname, g.mobile,
         COALESCE((SELECT SUM(amount_paise) FROM invoices i WHERE i.student_id = s.id AND i.status = 'unpaid'), 0) AS due,
         COALESCE((SELECT SUM(amount_paise) FROM invoices i WHERE i.student_id = s.id AND i.status = 'unpaid' AND i.due_date < date('now','localtime')), 0) AS overdue
-        FROM students s JOIN guardians g ON g.id = s.guardian_id LEFT JOIN class_enrollments ce ON ce.student_id = s.id AND ce.academic_year = ? WHERE 1=1";
-$args = [$year];
+        FROM students s JOIN guardians g ON g.id = s.guardian_id LEFT JOIN class_enrollments ce ON ce.student_id = s.id AND ce.academic_year = COALESCE((SELECT academic_year FROM class_enrollments WHERE student_id = s.id ORDER BY (academic_year = ?) DESC, academic_year DESC LIMIT 1), ?) WHERE 1=1";
+$args = [$year, $year];
 if ($q !== '') { $sql .= ' AND (s.enrollment_no LIKE ? OR s.name LIKE ? OR g.mobile LIKE ? OR g.name LIKE ?)'; array_push($args, "%$q%", "%$q%", "%$q%", "%$q%"); }
 if ($cl !== '') { $sql .= ' AND ce.class_name = ?'; $args[] = $cl; }
 $rows = all($sql . ' ORDER BY s.enrollment_no LIMIT 500', $args);
