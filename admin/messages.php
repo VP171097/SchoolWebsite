@@ -55,7 +55,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         admin_redirect('message.php?id=' . $res['id'], 'Message sent to ' . count($rec) . ' parent' . (count($rec) === 1 ? '' : 's') . '.');
     }
 }
-$form = $_SESSION['msg_form'] ?? []; if (!$preview) unset($_SESSION['msg_form']);
+$form = $_SESSION['msg_form'] ?? [];
+if (!$form && !empty($_GET['remind'])) { // from "Send reminder" on the students list
+    $en = (string)$_GET['remind'];
+    foreach ($studentsAll as $s) if ($s['enrollment_no'] === $en) {
+        $remind = true; $form = ['audience' => 'student', 'channels' => ['whatsapp'], 'student' => $s['enrollment_no'] . ' | ' . $s['name'] . ' | ' . $s['class_name'] . '-' . $s['section'], 'subject' => 'Fee payment reminder',
+                 'body' => 'Dear {parent}, this is a reminder that fees of {due} are due for {student}. You can pay online from your parent account at the school website, or at the school office. Please ignore this message if you have already paid. VPS Global School'];
+        break;
+    }
+} if (!$preview) unset($_SESSION['msg_form']);
 $f = fn(string $k, string $def = '') => (string)($form[$k] ?? $def);
 $hist = $isTeacher || $me['role'] !== 'admin'
     ? all('SELECT m.*, u.name sender FROM messages m JOIN staff_users u ON u.id = m.sender_id WHERE m.sender_id = ? ORDER BY m.id DESC LIMIT 20', [$uid])
@@ -75,6 +83,7 @@ admin_open('Messages', 'messages', 'messages.send'); admin_flash();
     <form method="post" class="row" style="margin-top:12px"><input type="hidden" name="csrf" value="<?= e($tok) ?>"><input type="hidden" name="action" value="send"><button onclick="return confirm('Send this message to <?= count($rec) ?> parent(s)?')">Send to <?= count($rec) ?> parent<?= count($rec) === 1 ? '' : 's' ?></button><a class="btn alt" href="messages.php">Edit the message</a></form></div>
 <?php else: ?>
 <p class="mute">Send a notice to parents: school closed, a fee reminder, or anything else. Parents always see it in their portal. You can also send it by WhatsApp, email or SMS.<?= $isTeacher ? ' As a teacher you can message the parents of your own classes and students.' : '' ?></p>
+<?php if (!empty($remind)): ?><p class="alert info">Fee reminder ready. Choose how to send it below: <b>WhatsApp</b>, <b>SMS</b> or <b>Email</b>, one or more. Then press Preview.</p><?php endif; ?>
 <form method="post" class="card msgform"><input type="hidden" name="csrf" value="<?= e($tok) ?>"><input type="hidden" name="action" value="preview">
   <div class="seg"><strong>Who should get it?</strong>
     <div class="opts" style="margin:8px 0"><?php foreach (['school' => 'Whole school', 'class' => 'A class', 'section' => 'A class section', 'student' => 'One student'] as $k => $l): if ($k === 'school' && $isTeacher) continue; ?>

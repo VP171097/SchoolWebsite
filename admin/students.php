@@ -24,6 +24,6 @@ $ovr = one("SELECT COALESCE(SUM(amount_paise),0) due FROM invoices WHERE status=
   <td><?= e($s['class_name'] ?? '') ?>-<?= e($s['section'] ?? '') ?> · roll <?= (int)$s['roll_no'] ?></td>
   <td><?= e($s['gname']) ?><br><a href="tel:<?= e($s['mobile']) ?>"><?= e($s['mobile']) ?></a></td>
   <td><?= $s['due'] ? inr((int)$s['due']) . ($s['overdue'] ? ' <span class="badge b-red">overdue</span>' : '') : '<span class="badge b-green">Clear</span>' ?></td>
-  <td><a class="btn alt" href="student.php?id=<?= (int)$s['id'] ?>">Open</a></td></tr><?php endforeach; ?>
+  <td><a class="btn alt" href="student.php?id=<?= (int)$s['id'] ?>">Open</a><?php if ($s['due'] && can('messages.send')): ?> <a class="btn" href="messages.php?remind=<?= urlencode($s['enrollment_no']) ?>">Send reminder</a><?php endif; ?></td></tr><?php endforeach; ?>
 </tbody></table></div>
 <?php admin_close();
