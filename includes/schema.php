@@ -163,12 +163,34 @@ CREATE TABLE IF NOT EXISTS attendance_registers (
   UNIQUE (class_name, section, on_date)
 );
 
+-- School day layout: the periods and their times (editable by the administrator).
+CREATE TABLE IF NOT EXISTS timetable_periods (
+  period_no INTEGER PRIMARY KEY, starts TEXT NOT NULL, ends TEXT NOT NULL
+);
+-- Timetable: which teacher takes which class, in which period, on which weekday, for which subject.
+CREATE TABLE IF NOT EXISTS timetable_slots (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  academic_year TEXT NOT NULL,
+  class_name TEXT NOT NULL, section TEXT NOT NULL,
+  day_no INTEGER NOT NULL,                     -- 1 = Monday ... 6 = Saturday
+  period_no INTEGER NOT NULL REFERENCES timetable_periods(period_no),
+  subject TEXT NOT NULL,
+  staff_id INTEGER NOT NULL REFERENCES staff_users(id),
+  created_by TEXT NOT NULL, created_at TEXT NOT NULL,
+  UNIQUE (academic_year, class_name, section, day_no, period_no),
+  UNIQUE (academic_year, staff_id, day_no, period_no)   -- a teacher cannot be in two classes at once
+);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   at TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,
   entity TEXT NOT NULL, entity_id TEXT, detail TEXT
 );
 SQL);
+    if ((int)$pdo->query('SELECT COUNT(*) FROM timetable_periods')->fetchColumn() === 0) {
+        $ins = $pdo->prepare('INSERT INTO timetable_periods(period_no, starts, ends) VALUES (?,?,?)');
+        foreach ([[1, '07:30', '08:10'], [2, '08:10', '08:50'], [3, '08:50', '09:30'], [4, '09:50', '10:30'], [5, '10:30', '11:10'], [6, '11:10', '11:50'], [7, '12:20', '13:00'], [8, '13:00', '13:40']] as $p) $ins->execute($p);
+    }
     // Older databases: add the columns that describe who paid and who recorded an office payment.
     $have = array_column($pdo->query('PRAGMA table_info(payments)')->fetchAll(PDO::FETCH_ASSOC), 'name');
     foreach (['payer_name', 'recorded_by', 'note'] as $col) if (!in_array($col, $have, true)) $pdo->exec("ALTER TABLE payments ADD COLUMN $col TEXT");

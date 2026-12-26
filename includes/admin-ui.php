@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/portal.php';
 require_once __DIR__ . '/portal-layout.php'; // status_badge()
+require_once __DIR__ . '/timetable.php';
 
 function admin_guard(string $perm = ''): void {
     start_session();
@@ -21,7 +22,7 @@ function admin_open(string $title, string $active, string $perm = ''): void {
         'applications' => ['applications.php', 'Applications', 'applications.view'], 'students' => ['students.php', 'Students', 'students.view'],
         'payments' => ['payments.php', 'Payments', 'payments.view'],
         'myclasses' => ['attendance.php', 'My classes', 'attendance.mark'], 'attview' => ['attendance-overview.php', 'Attendance', 'attendance.view'],
-        'roster' => ['roster.php', 'Teacher roster', 'roster.manage'], 'staff' => ['users.php', 'Staff', 'users.manage'],
+        'roster' => ['roster.php', 'Teacher roster', 'roster.manage'], 'timetable' => ['timetable.php', 'Timetable', 'timetable.view'], 'staff' => ['users.php', 'Staff', 'users.manage'],
     ];
     ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title><?= e($title) ?> | Admissions desk</title>

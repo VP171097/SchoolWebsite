@@ -24,6 +24,8 @@ const STAFF_PERMS = [
     'attendance.mark'     => ['teacher'],
     'attendance.view'     => ['admin', 'principal'],
     'roster.manage'       => ['admin'],
+    'timetable.view'      => ['admin', 'principal', 'teacher'],
+    'timetable.manage'    => ['admin'],
 ];
 
 const STAFF_HOME = ['admin' => 'reports.php', 'principal' => 'reports.php', 'management' => 'reports.php', 'accountant' => 'payments.php', 'admissions' => 'applications.php', 'teacher' => 'attendance.php'];

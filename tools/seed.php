@@ -119,6 +119,19 @@ foreach ($rows as $k => [$parent, $child, $gender, $class, $paid]) {
     enrolled($gid, ['child_name' => $child, 'dob' => dob_for($class), 'gender' => $gender, 'class_applying' => $class, 'father_name' => $parent, 'mother_name' => 'Family member', 'address' => $addr('Block ' . chr(65 + $k))], $paid, 1);
 }
 
+/* ---- timetable: a few periods for the demo teachers (the office fills in the rest) ---- */
+$ttIns = db()->prepare('INSERT OR IGNORE INTO timetable_slots(academic_year, class_name, section, day_no, period_no, subject, staff_id, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,?)');
+$ttPlan = [ // email => [[class, period, subject, [days]], ...]
+    'anita@vps.demo'  => [['Class 3', 1, 'English', [1,2,3,4,5,6]], ['Class 3', 4, 'EVS', [1,2,3,4,5]], ['Class 4', 2, 'Maths', [1,3,5]], ['Class 4', 5, 'English', [2,4]]],
+    'rakesh@vps.demo' => [['Class 1', 1, 'Maths', [1,2,3,4,5,6]], ['Class 2', 2, 'English', [1,2,3,4,5]], ['Class 1', 4, 'Hindi', [1,3,5]], ['Class 2', 5, 'Maths', [2,4,6]]],
+    'meena@vps.demo'  => [['Class 6', 1, 'Science', [1,2,3,4,5]], ['Class 7', 2, 'Science', [1,2,3,4,5]], ['Class 6', 4, 'Maths', [1,3,5]], ['Class 7', 5, 'Maths', [2,4,6]]],
+    'suman@vps.demo'  => [['Nursery', 1, 'Rhymes and play', [1,2,3,4,5,6]], ['LKG', 2, 'Reading readiness', [1,2,3,4,5]], ['UKG', 3, 'Numbers', [1,2,3,4,5]]],
+];
+foreach ($ttPlan as $em => $items) {
+    $sid = (int)one('SELECT id FROM staff_users WHERE email = ?', [$em])['id'];
+    foreach ($items as [$cls, $per, $sub, $days]) foreach ($days as $d) $ttIns->execute([$year, $cls, 'A', $d, $per, $sub, $sid, 'seed', now_utc()]);
+}
+
 /* ---- teacher roster and attendance history ---- */
 $tid = fn(string $em) => (int)one('SELECT id FROM staff_users WHERE email = ?', [$em])['id'];
 $yStart = year_start($year) . '-04-01'; $yEnd = (year_start($year) + 1) . '-03-31';
