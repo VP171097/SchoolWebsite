@@ -1,0 +1,48 @@
+<?php
+/**
+ * Site configuration. Edit values here, or override any of them in
+ * includes/config.local.php (git-ignored) so secrets never reach the repo.
+ */
+declare(strict_types=1);
+
+$config = [
+    'school' => [
+        'name'      => 'VPS Global School',
+        'short'     => 'VPS',
+        'tagline'   => 'A school where every day begins with curiosity',
+        'city'      => 'Noida',
+        'address'   => 'FNG Road, Sector 63A, Noida, Uttar Pradesh 201301',
+        'phone'     => '9220711228',
+        'whatsapp'  => '919220711228',
+        'email'     => 'vpsgnoida@gmail.com',
+        'hours'     => 'Monday to Saturday, 7:30 am to 2:00 pm',
+        'founded'   => '6 April 2025',
+        'maps_query'=> 'FNG Road Sector 63A Noida 201301',
+        'social'    => [
+            'youtube'   => 'https://www.youtube.com/@vpsglobalschool',
+            'instagram' => 'https://www.instagram.com/vps_global_school',
+            'facebook'  => '',
+        ],
+        // Set once verified, e.g. 'CBSE, affiliation no. ...'. Shown in the footer when not empty.
+        'affiliation' => '',
+        // Third-party admission portal currently in use. Leave '' to use only the built-in form.
+        'external_apply_url' => 'https://vcisassist.in/vpsnoida/admenq_web_new.php',
+    ],
+
+    // Where new enquiries are emailed. Empty disables email (they are still saved).
+    'notify_email' => '',
+
+    // Admin login. Generate with: php admin/make-hash.php "your password"
+    'admin_password_hash' => '',
+
+    // SQLite file. Keep it outside the public web root on production if you can.
+    'db_path' => __DIR__ . '/../data/school.sqlite',
+
+    'base_url' => '',  // e.g. https://www.vpsglobalschool.com (used in the sitemap)
+];
+
+$local = __DIR__ . '/config.local.php';
+if (is_file($local)) {
+    $config = array_replace_recursive($config, require $local);
+}
+return $config;

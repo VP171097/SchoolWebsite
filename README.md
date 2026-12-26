@@ -1,1 +1,62 @@
-# SchoolWebsite
+# VPS Global School website
+
+A fast, mobile-first PHP website for VPS Global School, Noida. No build step and no Composer packages, so it runs on ordinary shared hosting such as Hostinger.
+
+## What is in it
+
+| Area | Files |
+|---|---|
+| Pages | `index.php`, `admission.php`, `contact.php`, `gallery.php`, `mandatory-disclosure.php`, `privacy.php`, `terms.php`, `refund.php`, `404.php` |
+| Hero | An illustrated campus whose sun, sky, clock and school bus follow a day slider (`includes/scene.php`, `assets/js/app.js`) |
+| Parent app preview | Tappable phone mockup on the home page. It is a preview with sample data, not a working app |
+| Enquiry form | `api/enquiry.php` saves to SQLite, with CSRF token, honeypot, fill-time check, per-IP rate limit and optional email alert |
+| Admissions desk | `/admin/` lists enquiries, updates status and exports CSV |
+| Installable | `manifest.webmanifest`, `sw.js`, `offline.html` (add to home screen, offline fallback) |
+| SEO | Titles and descriptions per page, schema.org `School` data, Open Graph image, `sitemap.xml`, `robots.txt` |
+
+Fonts are self-hosted (Bricolage Grotesque and Figtree), so there are no third-party font requests.
+
+## Run it locally
+
+```bash
+php -S 127.0.0.1:8000 -t .
+```
+
+Needs PHP 8.1+ with `pdo_sqlite`.
+
+## Deploy on Hostinger
+
+1. Upload everything to `public_html/` (File Manager, FTP, or `hostinger up`).
+2. Create `includes/config.local.php` (never committed):
+   ```php
+   <?php return [
+     'base_url'            => 'https://www.vpsglobalschool.com',
+     'notify_email'        => 'vpsgnoida@gmail.com',      // optional email alert per enquiry
+     'admin_password_hash' => '...output of: php admin/make-hash.php "your password"...',
+   ];
+   ```
+3. Make `data/` writable by PHP. The `.htaccess` files block web access to `data/` and `includes/`. For extra safety, point `db_path` to a folder above `public_html`.
+4. Open `/admin/` and sign in. Until a password hash is set, the admin page stays off.
+5. Add `assets/img/og.png` to your social previews by setting `base_url`.
+
+## Edit the content
+
+* School details, phone, hours, social links: `includes/config.php`
+* Home page copy (pillars, campus spaces, admission steps, leaders, FAQ, the school-day timeline): `includes/content.php`
+* Class list in the form: `class_options()` in `includes/bootstrap.php`
+* Gallery photos: drop `.jpg`, `.png` or `.webp` files into `uploads/gallery/`
+* Disclosure PDFs: drop files into `doc/disclosure/` with the names listed in `mandatory-disclosure.php`
+
+## Check before launch
+
+These items are drafts or assumptions and need a person from the school to confirm:
+
+* The campus spaces, the school-day timeline and the FAQ answers are plausible defaults, not verified facts.
+* The parent app screens use sample data.
+* Privacy, terms and refund pages are drafts. Have them reviewed. The refund page asks the office to supply the policy.
+* No testimonials, photos of children, fee amounts or affiliation numbers have been invented. Add real ones where indicated (`school.affiliation` in the config shows in the footer).
+* Leader names and roles come from the old site. Confirm them.
+
+## Next phases
+
+Parent and student login with OTP, fee payment (Razorpay), attendance and homework, WhatsApp notifications, and a native app if parents ask for one. The enquiry table and admin desk are the first piece of that backend.

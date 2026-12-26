@@ -1,0 +1,16 @@
+{
+  "name": "VPS Global School",
+  "short_name": "VPS School",
+  "description": "Admissions, notices and school information for VPS Global School, Noida.",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fafbff",
+  "theme_color": "#2f4bff",
+  "lang": "en-IN",
+  "icons": [
+    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
