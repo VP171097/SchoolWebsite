@@ -56,6 +56,23 @@ require __DIR__ . '/includes/header.php';
   </div>
 </section>
 
+<!-- Introduction video (hosted on the school's existing site; nothing downloads until Play is pressed) -->
+<section class="section intro-video" aria-labelledby="video-h">
+  <div class="wrap">
+    <div class="split-head">
+      <h2 id="video-h">Take a look inside VPS Global School</h2>
+      <p>A short film about our campus, our classrooms and our children.</p>
+    </div>
+    <figure class="video-frame">
+      <video controls playsinline preload="none" poster="assets/img/intro-poster.jpg" aria-label="VPS Global School introduction video">
+        <source src="https://www.vpsglobalschool.com/video/vpsintroduction.mov" type="video/mp4">
+        <source src="https://www.vpsglobalschool.com/video/vpsintroduction.mov" type="video/quicktime">
+        Your browser cannot play this video here. <a href="https://www.vpsglobalschool.com/video/vpsintroduction.mov">Open the video</a>.
+      </video>
+    </figure>
+  </div>
+</section>
+
 <section class="section pillars" id="learning">
   <div class="wrap">
     <div class="split-head">

@@ -535,3 +535,8 @@ table.inv th, table.inv td { padding: 14px 16px; } table.inv .act { text-align: 
 @media (prefers-reduced-motion:reduce){.promo,.promo-card{transition:none}}
 .promo-badge{display:inline-block;font-style:normal;font-size:.72rem;font-weight:700;background:var(--sun);color:var(--ink);border-radius:99px;padding:1px 9px;margin-bottom:3px}.promo-offers li{align-items:flex-start}.promo-offers svg{margin-top:2px}.promo-card{width:min(480px,100%)}
 .promo-art svg{height:104px}.promo-body{padding:14px 20px 16px}.promo-body h2{font-size:1.4rem}.promo-sub{margin:2px 0 10px}.promo-offers{gap:8px;margin-bottom:12px}.promo-offers li{padding:8px 10px}.promo-offers small{font-size:.82rem}.promo-later{margin-top:6px}
+
+/* Introduction video */
+.intro-video{padding-top:8px}
+.video-frame{margin:18px auto 0;max-width:960px;border-radius:22px;overflow:hidden;background:#101b3d;box-shadow:var(--shadow);line-height:0}
+.video-frame video{width:100%;height:auto;aspect-ratio:16/9;display:block;background:#101b3d}
