@@ -56,7 +56,7 @@ require __DIR__ . '/includes/header.php';
   </div>
 </section>
 
-<!-- Introduction video (hosted on the school's existing site; nothing downloads until Play is pressed) -->
+<!-- Introduction video: 720p copy of the school's film, hosted here. Nothing downloads until Play is pressed. -->
 <section class="section intro-video" aria-labelledby="video-h">
   <div class="wrap">
     <div class="split-head">
@@ -65,9 +65,8 @@ require __DIR__ . '/includes/header.php';
     </div>
     <figure class="video-frame">
       <video controls playsinline preload="none" poster="assets/img/intro-poster.jpg" aria-label="VPS Global School introduction video">
-        <source src="https://www.vpsglobalschool.com/video/vpsintroduction.mov" type="video/mp4">
-        <source src="https://www.vpsglobalschool.com/video/vpsintroduction.mov" type="video/quicktime">
-        Your browser cannot play this video here. <a href="https://www.vpsglobalschool.com/video/vpsintroduction.mov">Open the video</a>.
+        <source src="assets/video/vpsintroduction.mp4" type="video/mp4">
+        Your browser cannot play this video here. <a href="assets/video/vpsintroduction.mp4">Open the video</a>.
       </video>
     </figure>
   </div>
