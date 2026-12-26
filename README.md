@@ -60,3 +60,18 @@ These items are drafts or assumptions and need a person from the school to confi
 ## Next phases
 
 Parent and student login with OTP, fee payment (Razorpay), attendance and homework, WhatsApp notifications, and a native app if parents ask for one. The enquiry table and admin desk are the first piece of that backend.
+
+## Parent portal (admission, enrollment, fee payment)
+
+Demo build: plain PHP and SQLite, with fictional data and a mock payment gateway.
+
+```
+php tools/seed.php --reset      # creates dummy data and includes/config.local.php (demo mode)
+php -S 127.0.0.1:8000 -t .
+```
+
+- Parents: `/portal/`. Mobile and OTP `123456`. Try `9000000001` (fee due and a seat offer) or `9000000002` (draft application).
+- Office: `/admin/` (password `demo123`): enquiries, applications, students, payments and reconciliation.
+- Flow: application, documents, office offers a seat, parent pays the admission fee, enrollment number (`VPS26-0001`), class, section and roll number are created, then term fees, receipts and reconciliation.
+
+Before going live: delete `includes/config.local.php`, set a real admin hash (`admin/make-hash.php`), choose the real fee structure, turn `demo_mode` off, set `gateway.driver` to `razorpay` with keys in `config.local.php`, and replace `send_sms()` with an SMS provider. The Razorpay driver is written but untested against the live API. Move to MySQL when traffic needs it; the schema is portable.

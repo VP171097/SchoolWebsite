@@ -38,6 +38,20 @@ $config = [
     // SQLite file. Keep it outside the public web root on production if you can.
     'db_path' => __DIR__ . '/../data/school.sqlite',
 
+    'portal' => [
+        'demo_mode'        => false,      // true shows OTP codes on screen and enables the mock payment page. NEVER on production.
+        'academic_year'    => '2026-27',
+        'school_code'      => 'VPS',
+        'sections'         => ['A', 'B', 'C'],
+        'section_capacity' => 30,
+        'doc_max_mb'       => 3,
+    ],
+    'gateway' => [
+        'driver'      => 'mock',          // 'mock' (demo only) or 'razorpay'
+        'mock_secret' => 'demo-only-secret',
+        'razorpay'    => ['key_id' => '', 'key_secret' => '', 'webhook_secret' => ''],
+    ],
+
     'base_url' => '',  // e.g. https://www.vpsglobalschool.com (used in the sitemap)
 ];
 

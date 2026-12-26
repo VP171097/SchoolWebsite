@@ -4,6 +4,7 @@ $name   = cfg('school.name');
 $base   = rtrim((string)cfg('base_url', ''), '/');
 $canon  = $base ? $base . '/' . ltrim($page['path'] ?? '', '/') : '';
 $assetV = '1';
+$root = $page['root'] ?? '';
 csrf_token(); // start the session before any output so the cookie can be sent
 ?><!doctype html>
 <html lang="en-IN">
@@ -22,12 +23,12 @@ csrf_token(); // start the session before any output so the cookie can be sent
 <meta property="og:locale" content="en_IN">
 <?php if ($base): ?><meta property="og:image" content="<?= e($base) ?>/assets/img/og.png"><?php endif; ?>
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/img/icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/fonts.css?v=<?= $assetV ?>">
-<link rel="stylesheet" href="assets/css/style.css?v=<?= $assetV ?>">
+<link rel="icon" href="<?= $root ?>assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="<?= $root ?>assets/img/icon-192.png">
+<link rel="manifest" href="<?= $root ?>manifest.webmanifest">
+<link rel="preload" href="<?= $root ?>assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="<?= $root ?>assets/css/fonts.css?v=<?= $assetV ?>">
+<link rel="stylesheet" href="<?= $root ?>assets/css/style.css?v=<?= $assetV ?>">
 <script type="application/ld+json"><?= json_encode([
     '@context' => 'https://schema.org',
     '@type' => 'School',

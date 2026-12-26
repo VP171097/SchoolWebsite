@@ -10,7 +10,7 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
 # Never serve internals
-RewriteRule ^(data|includes)/ - [F,L]
+RewriteRule ^(data|includes|tools)/ - [F,L]
 RewriteRule \.(sqlite|sqlite-wal|sqlite-shm|md|lock)$ - [F,L]
 RewriteRule (^|/)config\.local\.php$ - [F,L]
 

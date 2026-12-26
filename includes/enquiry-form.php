@@ -1,7 +1,7 @@
 <?php /** Admission enquiry form. Posts to api/enquiry.php. $formId is set by the including page. */
 $formId = $formId ?? 'enquiry';
 ?>
-<form class="form" id="<?= e($formId) ?>" method="post" action="api/enquiry.php" novalidate data-enquiry>
+<form class="form" id="<?= e($formId) ?>" method="post" action="<?= e(($page['root'] ?? '') . 'api/enquiry.php') ?>" novalidate data-enquiry>
   <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
   <input type="hidden" name="t" value="<?= time() ?>">
   <input type="hidden" name="source" value="<?= e($page['nav'] ?? 'site') ?>">

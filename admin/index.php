@@ -79,7 +79,7 @@ button{background:var(--cobalt);color:#fff;border-color:var(--cobalt);cursor:poi
   </form>
 <?php else: ?>
   <header><strong><?= e(cfg('school.name')) ?> · Admissions desk</strong>
-    <nav><a href="?export=1<?= $filter ? '&s=' . e($filter) : '' ?>">Download CSV</a><a href="?logout=1">Sign out</a></nav></header>
+    <nav><a href="applications.php">Applications</a><a href="students.php">Students</a><a href="payments.php">Payments</a><a href="?export=1<?= $filter ? '&s=' . e($filter) : '' ?>">Download CSV</a><a href="?logout=1">Sign out</a></nav></header>
   <main>
     <div class="chips">
       <a href="./" class="<?= $filter === '' ? 'on' : '' ?>">All</a>

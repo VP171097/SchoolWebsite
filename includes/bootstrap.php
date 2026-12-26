@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+date_default_timezone_set('Asia/Kolkata');
 
 $GLOBALS['cfg'] = require __DIR__ . '/config.php';
 
@@ -45,21 +46,9 @@ function db(): PDO {
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
     $pdo->exec('PRAGMA journal_mode=WAL');
-    $pdo->exec('CREATE TABLE IF NOT EXISTS enquiries (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        parent_name TEXT NOT NULL,
-        phone TEXT NOT NULL,
-        email TEXT,
-        child_name TEXT,
-        class_applying TEXT NOT NULL,
-        visit_date TEXT,
-        message TEXT,
-        source TEXT,
-        status TEXT NOT NULL DEFAULT "new",
-        ip_hash TEXT
-    )');
-    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_enq_created ON enquiries(created_at)');
+    $pdo->exec('PRAGMA foreign_keys=ON');
+    require_once __DIR__ . '/schema.php';
+    migrate($pdo);
     return $pdo;
 }
 

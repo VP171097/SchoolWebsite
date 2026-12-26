@@ -1,0 +1,120 @@
+<?php
+declare(strict_types=1);
+
+/** Creates all tables if they do not exist. Amounts are stored in paise (integers). */
+function migrate(PDO $pdo): void {
+    $pdo->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS enquiries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  parent_name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT, child_name TEXT,
+  class_applying TEXT NOT NULL, visit_date TEXT, message TEXT, source TEXT,
+  status TEXT NOT NULL DEFAULT 'new', ip_hash TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_enq_created ON enquiries(created_at);
+
+CREATE TABLE IF NOT EXISTS guardians (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL, mobile TEXT NOT NULL UNIQUE, email TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS otp_codes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  mobile TEXT NOT NULL, code_hash TEXT NOT NULL,
+  expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_otp_mobile ON otp_codes(mobile, created_at);
+
+CREATE TABLE IF NOT EXISTS applications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  app_no TEXT NOT NULL UNIQUE,
+  guardian_id INTEGER NOT NULL REFERENCES guardians(id),
+  academic_year TEXT NOT NULL,
+  child_name TEXT, dob TEXT, gender TEXT, class_applying TEXT, previous_school TEXT,
+  father_name TEXT, mother_name TEXT, address TEXT, notes TEXT,
+  status TEXT NOT NULL DEFAULT 'draft',      -- draft, submitted, under_review, offered, accepted, rejected
+  step INTEGER NOT NULL DEFAULT 1,
+  decision_note TEXT,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, submitted_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_app_guardian ON applications(guardian_id);
+CREATE INDEX IF NOT EXISTS idx_app_status ON applications(status);
+
+CREATE TABLE IF NOT EXISTS documents (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  application_id INTEGER NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,                         -- birth_certificate, transfer_certificate, other
+  original_name TEXT NOT NULL, stored_name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL,
+  verified INTEGER NOT NULL DEFAULT 0, uploaded_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS students (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  enrollment_no TEXT NOT NULL UNIQUE,
+  application_id INTEGER UNIQUE REFERENCES applications(id),
+  guardian_id INTEGER NOT NULL REFERENCES guardians(id),
+  name TEXT NOT NULL, dob TEXT, gender TEXT,
+  status TEXT NOT NULL DEFAULT 'active',      -- active, left
+  admitted_on TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_student_guardian ON students(guardian_id);
+
+CREATE TABLE IF NOT EXISTS class_enrollments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  student_id INTEGER NOT NULL REFERENCES students(id),
+  academic_year TEXT NOT NULL, class_name TEXT NOT NULL, section TEXT NOT NULL, roll_no INTEGER NOT NULL,
+  UNIQUE (student_id, academic_year),
+  UNIQUE (academic_year, class_name, section, roll_no)
+);
+
+CREATE TABLE IF NOT EXISTS fee_structures (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  academic_year TEXT NOT NULL, class_name TEXT NOT NULL,
+  head TEXT NOT NULL, kind TEXT NOT NULL,     -- admission, term
+  amount_paise INTEGER NOT NULL, due_date TEXT NOT NULL,
+  UNIQUE (academic_year, class_name, head)
+);
+
+CREATE TABLE IF NOT EXISTS invoices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  invoice_no TEXT NOT NULL UNIQUE,
+  guardian_id INTEGER NOT NULL REFERENCES guardians(id),
+  student_id INTEGER REFERENCES students(id),
+  application_id INTEGER REFERENCES applications(id),
+  academic_year TEXT NOT NULL, head TEXT NOT NULL, kind TEXT NOT NULL,
+  amount_paise INTEGER NOT NULL, due_date TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'unpaid',      -- unpaid, paid, void
+  paid_at TEXT, created_at TEXT NOT NULL,
+  UNIQUE (student_id, academic_year, head),
+  UNIQUE (application_id, head)
+);
+CREATE INDEX IF NOT EXISTS idx_inv_guardian ON invoices(guardian_id, status);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  invoice_id INTEGER NOT NULL REFERENCES invoices(id),
+  gateway TEXT NOT NULL,                      -- razorpay, mock, offline
+  order_id TEXT NOT NULL UNIQUE,
+  gateway_payment_id TEXT UNIQUE,
+  amount_paise INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'created',     -- created, paid, failed
+  method TEXT, raw TEXT, created_at TEXT NOT NULL, paid_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_pay_invoice ON payments(invoice_id);
+
+CREATE TABLE IF NOT EXISTS receipts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  receipt_no TEXT NOT NULL UNIQUE,
+  payment_id INTEGER NOT NULL UNIQUE REFERENCES payments(id),
+  issued_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, value INTEGER NOT NULL);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,
+  entity TEXT NOT NULL, entity_id TEXT, detail TEXT
+);
+SQL);
+}
